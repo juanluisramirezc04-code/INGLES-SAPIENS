@@ -152,6 +152,17 @@
   .explain-box.show{display:block;}
   .explain-box b{color:var(--ink);}
 
+  .exam-review{display:none;text-align:left;max-width:480px;margin:18px auto 0;}
+  .exam-review.show{display:block;}
+  .exam-review h3{font-size:14px;color:var(--ink-soft);margin:0 0 10px;text-transform:uppercase;letter-spacing:.03em;}
+  .exam-review-item{background:#F1EEE4;border-radius:10px;padding:12px 14px;margin-bottom:10px;font-size:13px;line-height:1.5;border-left:4px solid transparent;}
+  .exam-review-item.ok{border-left-color:var(--success);}
+  .exam-review-item.bad{border-left-color:var(--error);}
+  .exam-review-item .q{font-weight:600;color:var(--ink);margin:0 0 6px;}
+  .exam-review-item .ua{color:var(--ink-soft);margin:0 0 4px;}
+  .exam-review-item .ca{color:var(--success);margin:0 0 4px;}
+  .exam-review-item .ex{color:var(--ink-soft);margin:0;}
+
   .mic-btn{
     display:inline-flex;align-items:center;gap:8px;
     background:var(--error);color:#fff;border:none;border-radius:30px;padding:14px 22px;
@@ -163,6 +174,8 @@
     padding:12px 14px;margin-bottom:10px;line-height:1.5;
   }
   .speech-result.show{display:block;}
+  .speech-fallback{margin-top:8px;}
+  .speech-fallback textarea{width:100%;min-height:70px;margin-bottom:8px;}
   .freetalk-hint{font-size:12.5px;color:var(--ink-soft);font-weight:700;margin-bottom:8px;}
   .freetalk-prompts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
   .chip{
@@ -387,7 +400,9 @@
       <div><div class="v" id="result-xp">+0</div><div class="l">XP ganado</div></div>
       <div><div class="v" id="result-streak">0</div><div class="l">Racha</div></div>
     </div>
-    <button class="result-btn" onclick="goHome()">Continuar</button>
+    <div class="exam-review" id="exam-review"></div>
+    <button class="result-btn" id="result-retry-btn" style="display:none;" onclick="retryExamAttempt()">Reintentar examen</button>
+    <button class="result-btn" id="result-continue-btn" onclick="goHome()">Continuar</button>
   </div>
 
   <!-- FAIL -->
@@ -920,6 +935,18 @@ const CURRICULUM = [
           {type:"reading", passage:"I have to finish my project by Friday. I don't have to work on Saturday, so I should relax. My goal is to learn English this year.", q:"¿Qué tiene que hacer el viernes?", options:["Finish the project","Work","Relax","Study"], answer:"Finish the project"},
           {type:"freetalk", q:"Habla sobre tus obligaciones de esta semana y una meta que tengas para este año.", prompts:["I have to","I don't have to","my goal is","I should"]}
         ]
+      },
+      {
+        title: "Refuerzo: Listening — comprensión auditiva",
+        intro: {
+          subtitle: "Practica el oído: vas a escuchar frases relacionadas con lo que ya aprendiste en este nivel y elegir qué escuchaste. No hay gramática nueva — es puro entrenamiento auditivo.",
+          rule: "El objetivo de esta unidad es acostumbrar tu oído al inglés hablado, no aprender algo nuevo. Usa el botón de audio las veces que necesites antes de responder.",
+          tip: "Escucha la frase completa primero sin mirar las opciones, y recién después lee las 4 alternativas — así entrenas comprensión real, no solo detección de palabras sueltas."
+        },
+        exercises: [
+          {type:"listen", audio:"He never works on Sundays", q:"¿Qué escuchaste?", options:["He never works on Sundays","He always works on Sundays","He sometimes works on Sundays","He works on Saturdays"], answer:"He never works on Sundays"},
+          {type:"listen", audio:"She usually studies in the evening", q:"¿Qué escuchaste?", options:["She usually studies in the evening","She usually studies in the morning","She never studies","She studies at noon"], answer:"She usually studies in the evening"}
+        ]
       }
     ]
   },
@@ -989,6 +1016,18 @@ const CURRICULUM = [
           {type:"speaking", q:"Di esta frase en voz alta:", target:"She's a person that I trust."},
           {type:"reading", passage:"My best friend is a person who is very honest and reliable. She's the kind of friend that always tells the truth, even when it's difficult. I trust her completely.", q:"¿Cómo es la mejor amiga?", options:["Honest and reliable","Shy and stubborn","Outgoing and dishonest","Quiet and unreliable"], answer:"Honest and reliable"},
           {type:"freetalk", q:"Describe a alguien que admiras, usando cláusulas relativas (who/which/that) para explicar por qué lo admiras.", prompts:["who is","that always","the kind of person","because"]}
+        ]
+      },
+      {
+        title: "Refuerzo: Listening — comprensión auditiva",
+        intro: {
+          subtitle: "Practica el oído con frases relacionadas a lo aprendido en este nivel. No hay gramática nueva — es puro entrenamiento auditivo.",
+          rule: "Usa el botón de audio las veces que necesites antes de responder. El objetivo es acostumbrar tu oído al inglés hablado.",
+          tip: "Escucha la frase completa primero sin mirar las opciones, y recién después lee las 4 alternativas."
+        },
+        exercises: [
+          {type:"listen", audio:"She is currently working on a new project", q:"¿Qué escuchaste?", options:["She is currently working on a new project","She finished a new project","She is looking for a new project","She canceled the project"], answer:"She is currently working on a new project"},
+          {type:"listen", audio:"I admire her because she never gives up", q:"¿Qué escuchaste?", options:["I admire her because she never gives up","I admire her because she is rich","I admire her because she travels a lot","I admire her because she is famous"], answer:"I admire her because she never gives up"}
         ]
       }
     ]
@@ -1061,6 +1100,18 @@ const CURRICULUM = [
           {type:"speaking", q:"Di esta frase en voz alta:", target:"The news was reported by CNN."},
           {type:"reading", passage:"This newspaper is read by millions of people every day. It was founded in 1920. Many important stories have been published here over the years.", q:"¿Cuándo fue fundado el periódico?", options:["1920","2020","1990","1950"], answer:"1920"},
           {type:"freetalk", q:"Habla sobre algo que se hace (o se hizo) en tu trabajo o universidad, usando voz pasiva.", prompts:["is done","was made","is used","were created"]}
+        ]
+      },
+      {
+        title: "Refuerzo: Listening — comprensión auditiva",
+        intro: {
+          subtitle: "Practica el oído con frases relacionadas a lo aprendido en este nivel. No hay gramática nueva — es puro entrenamiento auditivo.",
+          rule: "Usa el botón de audio las veces que necesites antes de responder. El objetivo es acostumbrar tu oído al inglés hablado.",
+          tip: "Escucha la frase completa primero sin mirar las opciones, y recién después lee las 4 alternativas."
+        },
+        exercises: [
+          {type:"listen", audio:"The policy was announced last week", q:"¿Qué escuchaste?", options:["The policy was announced last week","The policy was canceled last week","The policy will be announced next week","The policy was changed yesterday"], answer:"The policy was announced last week"},
+          {type:"listen", audio:"Employees are required to complete the training", q:"¿Qué escuchaste?", options:["Employees are required to complete the training","Employees are allowed to skip the training","Managers must complete the training","The training was canceled"], answer:"Employees are required to complete the training"}
         ]
       }
     ]
@@ -1157,6 +1208,18 @@ const CURRICULUM = [
           {type:"reading", passage:"My colleague said she was busy yesterday. She told me she would finish the report by Friday. She also said that she needed more time for the project.", q:"¿Para cuándo dijo que terminaría el reporte?", options:["Friday","Monday","Today","Next week"], answer:"Friday"},
           {type:"freetalk", q:"Cuenta algo que alguien te dijo recientemente, usando estilo indirecto (reported speech).", prompts:["she said that","he told me","she said she would","he said he needed"]}
         ]
+      },
+      {
+        title: "Refuerzo: Listening — comprensión auditiva",
+        intro: {
+          subtitle: "Practica el oído con frases relacionadas a lo aprendido en este nivel. No hay gramática nueva — es puro entrenamiento auditivo.",
+          rule: "Usa el botón de audio las veces que necesites antes de responder. El objetivo es acostumbrar tu oído al inglés hablado.",
+          tip: "Escucha la frase completa primero sin mirar las opciones, y recién después lee las 4 alternativas."
+        },
+        exercises: [
+          {type:"listen", audio:"She said that the company was growing fast", q:"¿Qué escuchaste?", options:["She said that the company was growing fast","She said that the company was closing","She said that the company was small","She said that the company had no plans"], answer:"She said that the company was growing fast"},
+          {type:"listen", audio:"He asked if the position included travel", q:"¿Qué escuchaste?", options:["He asked if the position included travel","He asked if the position paid well","He asked if the position was full-time","He asked if the position was remote"], answer:"He asked if the position included travel"}
+        ]
       }
     ]
   },
@@ -1247,6 +1310,18 @@ const CURRICULUM = [
           {type:"speaking", q:"Di esta frase en voz alta:", target:"Although it was raining, we went out."},
           {type:"reading", passage:"Despite the challenges of climate change, scientists have made important discoveries. Although the problem is complex, however, many solutions are being developed around the world.", q:"¿Qué han hecho los científicos a pesar de los retos?", options:["Descubrimientos importantes","Nada","Empeorar el problema","Ignorarlo"], answer:"Descubrimientos importantes"},
           {type:"freetalk", q:"Compara dos opciones (dos trabajos, dos ciudades, dos universidades) usando conectores de contraste como although/however/despite.", prompts:["although","however","despite","on the other hand"]}
+        ]
+      },
+      {
+        title: "Refuerzo: Listening — comprensión auditiva",
+        intro: {
+          subtitle: "Practica el oído con frases relacionadas a lo aprendido en este nivel. No hay gramática nueva — es puro entrenamiento auditivo.",
+          rule: "Usa el botón de audio las veces que necesites antes de responder. El objetivo es acostumbrar tu oído al inglés hablado.",
+          tip: "Escucha la frase completa primero sin mirar las opciones, y recién después lee las 4 alternativas."
+        },
+        exercises: [
+          {type:"listen", audio:"The lease has already expired", q:"¿Qué escuchaste?", options:["The lease has already expired","The lease was just signed","The lease will expire next year","The lease was canceled"], answer:"The lease has already expired"},
+          {type:"listen", audio:"The manager should decide by next week", q:"¿Qué escuchaste?", options:["The manager should decide by next week","The manager already decided","The manager will never decide","The manager decided last week"], answer:"The manager should decide by next week"}
         ]
       }
     ]
@@ -1339,6 +1414,18 @@ const CURRICULUM = [
           {type:"reading", passage:"Due to rising costs, the company reduced its workforce. As a result, productivity dropped in some departments. Since the situation was urgent, management held an emergency meeting.", q:"¿Qué pasó como resultado de la reducción de personal?", options:["La productividad bajó en algunos departamentos","Las ventas subieron","No hubo cambios","Se contrató más personal"], answer:"La productividad bajó en algunos departamentos"},
           {type:"freetalk", q:"Explica por qué tomaste una decisión importante recientemente, usando conectores de causa y efecto.", prompts:["due to","as a result","therefore","since"]}
         ]
+      },
+      {
+        title: "Refuerzo: Listening — comprensión auditiva",
+        intro: {
+          subtitle: "Practica el oído con frases relacionadas a lo aprendido en este nivel. No hay gramática nueva — es puro entrenamiento auditivo.",
+          rule: "Usa el botón de audio las veces que necesites antes de responder. El objetivo es acostumbrar tu oído al inglés hablado.",
+          tip: "Escucha la frase completa primero sin mirar las opciones, y recién después lee las 4 alternativas."
+        },
+        exercises: [
+          {type:"listen", audio:"Never had the company faced such competition", q:"¿Qué escuchaste?", options:["Never had the company faced such competition","The company always faced competition","The company had no competitors","The company avoided competition"], answer:"Never had the company faced such competition"},
+          {type:"listen", audio:"As a result, the team revised the strategy", q:"¿Qué escuchaste?", options:["As a result, the team revised the strategy","As a result, the team quit the strategy","The team ignored the strategy","The strategy stayed the same"], answer:"As a result, the team revised the strategy"}
+        ]
       }
     ]
   },
@@ -1429,6 +1516,18 @@ const CURRICULUM = [
           {type:"speaking", q:"Di esta frase en voz alta:", target:"Isn't it time we changed our approach?"},
           {type:"reading", passage:"Isn't it time we changed our approach to sustainability? We must act. We must act now. This is undoubtedly the biggest challenge of our generation. Let's take the first step today.", q:"¿Cómo describe el orador el desafío de la sostenibilidad?", options:["El más grande de nuestra generación","Uno menor","Algo del pasado","Algo imposible"], answer:"El más grande de nuestra generación"},
           {type:"freetalk", q:"Da un breve discurso persuasivo sobre algo que te importa. Intenta usar al menos una pregunta retórica.", prompts:["isn't it time","we must","undoubtedly","let's"]}
+        ]
+      },
+      {
+        title: "Refuerzo: Listening — comprensión auditiva",
+        intro: {
+          subtitle: "Practica el oído con frases relacionadas a lo aprendido en este nivel. No hay gramática nueva — es puro entrenamiento auditivo.",
+          rule: "Usa el botón de audio las veces que necesites antes de responder. El objetivo es acostumbrar tu oído al inglés hablado.",
+          tip: "Escucha la frase completa primero sin mirar las opciones, y recién después lee las 4 alternativas."
+        },
+        exercises: [
+          {type:"listen", audio:"Investing in training is not an expense", q:"¿Qué escuchaste?", options:["Investing in training is not an expense","Training is always too expensive","Training should be canceled","Training is optional for managers"], answer:"Investing in training is not an expense"},
+          {type:"listen", audio:"I urge the board to approve this proposal", q:"¿Qué escuchaste?", options:["I urge the board to approve this proposal","I urge the board to reject this proposal","I urge the board to postpone the vote","I urge the board to ignore this proposal"], answer:"I urge the board to approve this proposal"}
         ]
       }
     ]
@@ -1521,6 +1620,18 @@ const CURRICULUM = [
           {type:"reading", passage:"The organization launched a new training program. This initiative improved employee performance significantly. Such results encouraged the firm to expand the program company-wide.", q:"¿Qué generó 'such results' en el texto?", options:["Que la firma expandiera el programa a toda la empresa","Que se cancelara el programa","Ninguna acción","Una queja formal"], answer:"Que la firma expandiera el programa a toda la empresa"},
           {type:"freetalk", q:"Describe un proyecto de trabajo o estudio actual, evitando repetir las mismas palabras — usa 'this/such' y sinónimos.", prompts:["this initiative","such results","the project","this decision"]}
         ]
+      },
+      {
+        title: "Refuerzo: Listening — comprensión auditiva",
+        intro: {
+          subtitle: "Practica el oído con frases relacionadas a lo aprendido en este nivel. No hay gramática nueva — es puro entrenamiento auditivo.",
+          rule: "Usa el botón de audio las veces que necesites antes de responder. El objetivo es acostumbrar tu oído al inglés hablado.",
+          tip: "Escucha la frase completa primero sin mirar las opciones, y recién después lee las 4 alternativas."
+        },
+        exercises: [
+          {type:"listen", audio:"The project focuses on reducing costs", q:"¿Qué escuchaste?", options:["The project focuses on reducing costs","The project focuses on increasing sales","The project focuses on hiring staff","The project focuses on marketing"], answer:"The project focuses on reducing costs"},
+          {type:"listen", audio:"The team plans to expand to two branches", q:"¿Qué escuchaste?", options:["The team plans to expand to two branches","The team plans to close two branches","The team plans to merge with another company","The team plans to stay the same size"], answer:"The team plans to expand to two branches"}
+        ]
       }
     ]
   },
@@ -1611,6 +1722,18 @@ const CURRICULUM = [
           {type:"speaking", q:"Di esta frase en voz alta:", target:"Having finished the report, she went home."},
           {type:"reading", passage:"Having reviewed the quarterly data, the manager called an urgent meeting. Being unaware of the full context, most employees felt confused at first. The team standing in the conference room slowly understood the situation.", q:"¿Por qué llamó el gerente a una reunión urgente?", options:["Porque revisó los datos trimestrales","Porque estaba de vacaciones","Porque nadie llegó a tiempo","Sin razón particular"], answer:"Porque revisó los datos trimestrales"},
           {type:"freetalk", q:"Cuenta cómo fue tu semana, intentando usar al menos una participial clause (Having..., Being...).", prompts:["having finished","being new to","having reviewed","being unaware"]}
+        ]
+      },
+      {
+        title: "Refuerzo: Listening — comprensión auditiva",
+        intro: {
+          subtitle: "Practica el oído con frases relacionadas a lo aprendido en este nivel. No hay gramática nueva — es puro entrenamiento auditivo.",
+          rule: "Usa el botón de audio las veces que necesites antes de responder. El objetivo es acostumbrar tu oído al inglés hablado.",
+          tip: "Escucha la frase completa primero sin mirar las opciones, y recién después lee las 4 alternativas."
+        },
+        exercises: [
+          {type:"listen", audio:"Having reviewed the reports, she noticed an increase", q:"¿Qué escuchaste?", options:["Having reviewed the reports, she noticed an increase","Having reviewed the reports, she noticed a decrease","She never reviewed the reports","The reports showed no change"], answer:"Having reviewed the reports, she noticed an increase"},
+          {type:"listen", audio:"The team must prioritize which regions to target", q:"¿Qué escuchaste?", options:["The team must prioritize which regions to target","The team already targeted every region","The team canceled the regional plan","The team has unlimited resources"], answer:"The team must prioritize which regions to target"}
         ]
       }
     ]
@@ -1794,10 +1917,240 @@ const CURRICULUM = [
           {type:"reading", passage:"During the meeting, one employee raised a concern about the budget. The team agreed to take into account all perspectives before making a decision. After further discussion, they addressed the issue directly and reached a consensus by the end of the day.", q:"¿Qué logró el equipo al final del día?", options:["Llegar a un consenso","Cancelar el proyecto","Ignorar la preocupación","Renunciar"], answer:"Llegar a un consenso"},
           {type:"freetalk", q:"Simula que estás en una reunión de trabajo: da tu opinión sobre una decisión pendiente, usando collocations profesionales (make a decision, take into account, raise a concern, reach a consensus).", prompts:["make a decision","take into account","raise a concern","reach a consensus"]}
         ]
+      },
+      {
+        title: "Refuerzo: Listening — comprensión auditiva",
+        intro: {
+          subtitle: "Practica el oído con frases relacionadas a lo aprendido en este nivel. No hay gramática nueva — es puro entrenamiento auditivo.",
+          rule: "Usa el botón de audio las veces que necesites antes de responder. El objetivo es acostumbrar tu oído al inglés hablado.",
+          tip: "Escucha la frase completa primero sin mirar las opciones, y recién después lee las 4 alternativas."
+        },
+        exercises: [
+          {type:"listen", audio:"The team raised a concern about the budget", q:"¿Qué escuchaste?", options:["The team raised a concern about the budget","The team approved the budget immediately","The team ignored the budget issue","There was no discussion about the budget"], answer:"The team raised a concern about the budget"},
+          {type:"listen", audio:"They reached a consensus by the end of the day", q:"¿Qué escuchaste?", options:["They reached a consensus by the end of the day","They never agreed on anything","The meeting was postponed","They disagreed until the next day"], answer:"They reached a consensus by the end of the day"}
+        ]
       }
     ]
   }
 ];
+
+/* ============================================================
+   EXAM_READING — bloque de comprensión de lectura para exámenes
+   Un texto por nivel (calibrado a su CEFR) + 4 preguntas de opción
+   múltiple sobre ESE mismo texto. Se usan tal cual dentro del pool
+   de examen (buildExamPool/buildCheckpointPool) para garantizar que
+   todo examen tenga siempre una sección real de reading comprehension,
+   no solo preguntas sueltas de gramática.
+   ============================================================ */
+const EXAM_READING = {
+  basico1: [
+    {type:"reading", passage:"Hi! My name is Laura. I am from Peru. I am a student. My favorite color is blue. I have one brother and one sister. We live in Lima. My phone number is nine five five two three one. Nice to meet you!",
+      q:"¿De dónde es Laura?", options:["Perú","Chile","España","México"], answer:"Perú", explain:"El texto dice 'I am from Peru'."},
+    {type:"reading", passage:"Hi! My name is Laura. I am from Peru. I am a student. My favorite color is blue. I have one brother and one sister. We live in Lima. My phone number is nine five five two three one. Nice to meet you!",
+      q:"¿Cuál es su color favorito?", options:["Azul","Rojo","Verde","Amarillo"], answer:"Azul", explain:"'Blue' significa azul."},
+    {type:"reading", passage:"Hi! My name is Laura. I am from Peru. I am a student. My favorite color is blue. I have one brother and one sister. We live in Lima. My phone number is nine five five two three one. Nice to meet you!",
+      q:"¿Cuántos hermanos tiene en total?", options:["Dos","Uno","Tres","Ninguno"], answer:"Dos", explain:"'One brother and one sister' = 2 hermanos en total."},
+    {type:"reading", passage:"Hi! My name is Laura. I am from Peru. I am a student. My favorite color is blue. I have one brother and one sister. We live in Lima. My phone number is nine five five two three one. Nice to meet you!",
+      q:"¿A qué se dedica Laura?", options:["Es estudiante","Es profesora","Es doctora","Es ingeniera"], answer:"Es estudiante", explain:"'I am a student' = soy estudiante."}
+  ],
+  basico2: [
+    {type:"reading", passage:"This is my house. It is not big, but it is nice. There are three bedrooms and one bathroom. My kitchen is yellow. I usually wake up at seven o'clock and have breakfast at seven thirty. My favorite number is twenty.",
+      q:"¿Cuántos dormitorios hay?", options:["Tres","Uno","Dos","Cuatro"], answer:"Tres", explain:"El texto dice 'three bedrooms'."},
+    {type:"reading", passage:"This is my house. It is not big, but it is nice. There are three bedrooms and one bathroom. My kitchen is yellow. I usually wake up at seven o'clock and have breakfast at seven thirty. My favorite number is twenty.",
+      q:"¿De qué color es la cocina?", options:["Amarilla","Azul","Verde","Blanca"], answer:"Amarilla", explain:"'Yellow' significa amarillo."},
+    {type:"reading", passage:"This is my house. It is not big, but it is nice. There are three bedrooms and one bathroom. My kitchen is yellow. I usually wake up at seven o'clock and have breakfast at seven thirty. My favorite number is twenty.",
+      q:"¿A qué hora se despierta?", options:["A las siete","A las seis","A las ocho","A las nueve"], answer:"A las siete", explain:"'I usually wake up at seven o'clock'."},
+    {type:"reading", passage:"This is my house. It is not big, but it is nice. There are three bedrooms and one bathroom. My kitchen is yellow. I usually wake up at seven o'clock and have breakfast at seven thirty. My favorite number is twenty.",
+      q:"¿Cuál es su número favorito?", options:["Veinte","Diez","Quince","Treinta"], answer:"Veinte", explain:"'My favorite number is twenty'."}
+  ],
+  basico3: [
+    {type:"reading", passage:"There is a park near my house. In the park, there are many trees and two benches. Children play there every afternoon. There isn't a lake, but there is a small garden with flowers. I usually go to the park with my dog.",
+      q:"¿Qué hay cerca de la casa?", options:["Un parque","Una playa","Un río","Un museo"], answer:"Un parque", explain:"'There is a park near my house'."},
+    {type:"reading", passage:"There is a park near my house. In the park, there are many trees and two benches. Children play there every afternoon. There isn't a lake, but there is a small garden with flowers. I usually go to the park with my dog.",
+      q:"¿Cuántas bancas hay?", options:["Dos","Una","Tres","Ninguna"], answer:"Dos", explain:"'Two benches' = dos bancas."},
+    {type:"reading", passage:"There is a park near my house. In the park, there are many trees and two benches. Children play there every afternoon. There isn't a lake, but there is a small garden with flowers. I usually go to the park with my dog.",
+      q:"¿Hay un lago en el parque?", options:["No, no hay","Sí, uno grande","Sí, dos","El texto no dice"], answer:"No, no hay", explain:"'There isn't a lake' = no hay un lago."},
+    {type:"reading", passage:"There is a park near my house. In the park, there are many trees and two benches. Children play there every afternoon. There isn't a lake, but there is a small garden with flowers. I usually go to the park with my dog.",
+      q:"¿Con quién va al parque?", options:["Con su perro","Con su hermano","Solo","Con su gato"], answer:"Con su perro", explain:"'I usually go to the park with my dog'."}
+  ],
+  basico4: [
+    {type:"reading", passage:"Marco always wakes up early. On Mondays, he goes to work at eight in the morning. In the evening, he usually studies English for one hour. He never works on Sundays. On his birthday, which is in July, he likes to relax at home.",
+      q:"¿Marco trabaja los domingos?", options:["Nunca","Siempre","A veces","Todos los días"], answer:"Nunca", explain:"'He never works on Sundays'."},
+    {type:"reading", passage:"Marco always wakes up early. On Mondays, he goes to work at eight in the morning. In the evening, he usually studies English for one hour. He never works on Sundays. On his birthday, which is in July, he likes to relax at home.",
+      q:"¿Cuánto tiempo estudia inglés?", options:["Una hora","Media hora","Dos horas","Tres horas"], answer:"Una hora", explain:"'He usually studies English for one hour'."},
+    {type:"reading", passage:"Marco always wakes up early. On Mondays, he goes to work at eight in the morning. In the evening, he usually studies English for one hour. He never works on Sundays. On his birthday, which is in July, he likes to relax at home.",
+      q:"¿En qué mes es su cumpleaños?", options:["En julio","En enero","En diciembre","En marzo"], answer:"En julio", explain:"'His birthday, which is in July'."},
+    {type:"reading", passage:"Marco always wakes up early. On Mondays, he goes to work at eight in the morning. In the evening, he usually studies English for one hour. He never works on Sundays. On his birthday, which is in July, he likes to relax at home.",
+      q:"¿A qué hora va al trabajo los lunes?", options:["A las ocho","A las siete","A las nueve","A las diez"], answer:"A las ocho", explain:"'He goes to work at eight in the morning'."}
+  ],
+  inter1: [
+    {type:"reading", passage:"My older sister, Ana, is an architect. She is currently working on a new hospital project downtown. She usually works long hours, but this month she is also taking a design course at night. I admire her because she never gives up, even when a project is difficult.",
+      q:"¿A qué se dedica Ana?", options:["Es arquitecta","Es doctora","Es profesora","Es contadora"], answer:"Es arquitecta", explain:"'My older sister, Ana, is an architect'."},
+    {type:"reading", passage:"My older sister, Ana, is an architect. She is currently working on a new hospital project downtown. She usually works long hours, but this month she is also taking a design course at night. I admire her because she never gives up, even when a project is difficult.",
+      q:"¿En qué está trabajando actualmente?", options:["En un proyecto de hospital","En un colegio","En un puente","En un parque"], answer:"En un proyecto de hospital", explain:"'She is currently working on a new hospital project'."},
+    {type:"reading", passage:"My older sister, Ana, is an architect. She is currently working on a new hospital project downtown. She usually works long hours, but this month she is also taking a design course at night. I admire her because she never gives up, even when a project is difficult.",
+      q:"¿Qué está haciendo este mes además de trabajar?", options:["Un curso de diseño de noche","Un viaje","Una maestría","Nada más"], answer:"Un curso de diseño de noche", explain:"'This month she is also taking a design course at night'."},
+    {type:"reading", passage:"My older sister, Ana, is an architect. She is currently working on a new hospital project downtown. She usually works long hours, but this month she is also taking a design course at night. I admire her because she never gives up, even when a project is difficult.",
+      q:"¿Por qué la admira?", options:["Porque nunca se rinde","Porque es rica","Porque viaja mucho","Porque es famosa"], answer:"Porque nunca se rinde", explain:"'I admire her because she never gives up'."}
+  ],
+  inter2: [
+    {type:"reading", passage:"The new policy was announced last week by the HR department. All employees are required to complete the training by Friday. The schedule has been updated on the company intranet. If the deadline is not met, a reminder will be sent automatically.",
+      q:"¿Quién anunció la nueva política?", options:["El departamento de RRHH","El gerente general","Un cliente","El área de ventas"], answer:"El departamento de RRHH", explain:"'Announced... by the HR department'."},
+    {type:"reading", passage:"The new policy was announced last week by the HR department. All employees are required to complete the training by Friday. The schedule has been updated on the company intranet. If the deadline is not met, a reminder will be sent automatically.",
+      q:"¿Qué deben hacer los empleados antes del viernes?", options:["Completar la capacitación","Renunciar","Firmar un contrato","Viajar"], answer:"Completar la capacitación", explain:"'Required to complete the training by Friday'."},
+    {type:"reading", passage:"The new policy was announced last week by the HR department. All employees are required to complete the training by Friday. The schedule has been updated on the company intranet. If the deadline is not met, a reminder will be sent automatically.",
+      q:"¿Dónde se actualizó el horario?", options:["En la intranet de la empresa","En un correo impreso","En una reunión","En un periódico"], answer:"En la intranet de la empresa", explain:"'Updated on the company intranet'."},
+    {type:"reading", passage:"The new policy was announced last week by the HR department. All employees are required to complete the training by Friday. The schedule has been updated on the company intranet. If the deadline is not met, a reminder will be sent automatically.",
+      q:"¿Qué pasa si no se cumple el plazo?", options:["Se enviará un recordatorio automático","Se cancela el proyecto","No pasa nada","Se despide al empleado"], answer:"Se enviará un recordatorio automático", explain:"'A reminder will be sent automatically' (futuro pasivo)."}
+  ],
+  inter3: [
+    {type:"reading", passage:"During the interview, the manager said that the company was growing fast. She told the candidates that they would receive an answer within a week. One candidate asked if the position included travel. The manager replied that it depended on the project.",
+      q:"¿Qué dijo la gerente sobre la empresa?", options:["Que estaba creciendo rápido","Que iba a cerrar","Que era muy pequeña","Que no contrataba"], answer:"Que estaba creciendo rápido", explain:"'She said that the company was growing fast' (estilo indirecto)."},
+    {type:"reading", passage:"During the interview, the manager said that the company was growing fast. She told the candidates that they would receive an answer within a week. One candidate asked if the position included travel. The manager replied that it depended on the project.",
+      q:"¿Cuándo dijo que recibirían respuesta?", options:["Dentro de una semana","Al día siguiente","En un mes","Nunca"], answer:"Dentro de una semana", explain:"'They would receive an answer within a week'."},
+    {type:"reading", passage:"During the interview, the manager said that the company was growing fast. She told the candidates that they would receive an answer within a week. One candidate asked if the position included travel. The manager replied that it depended on the project.",
+      q:"¿Qué preguntó un candidato?", options:["Si el puesto incluía viajes","Si el sueldo era alto","Si había vacaciones","Si podía renunciar pronto"], answer:"Si el puesto incluía viajes", explain:"'One candidate asked if the position included travel'."},
+    {type:"reading", passage:"During the interview, the manager said that the company was growing fast. She told the candidates that they would receive an answer within a week. One candidate asked if the position included travel. The manager replied that it depended on the project.",
+      q:"¿Qué respondió la gerente?", options:["Que dependía del proyecto","Que sí, siempre","Que no, nunca","Que no sabía"], answer:"Que dependía del proyecto", explain:"'The manager replied that it depended on the project'."}
+  ],
+  inter4: [
+    {type:"reading", passage:"The team has considered two options for the new office. Option A is more expensive, but it is closer to downtown. Option B is cheaper and larger, though it is farther from public transport. The manager should decide by next week, since the current lease has already expired.",
+      q:"¿Cuál es la ventaja de la Opción A?", options:["Está más cerca del centro","Es más barata","Es más grande","Tiene estacionamiento"], answer:"Está más cerca del centro", explain:"'Option A is more expensive, but it is closer to downtown'."},
+    {type:"reading", passage:"The team has considered two options for the new office. Option A is more expensive, but it is closer to downtown. Option B is cheaper and larger, though it is farther from public transport. The manager should decide by next week, since the current lease has already expired.",
+      q:"¿Cuál es la ventaja de la Opción B?", options:["Es más barata y más grande","Está más cerca del centro","Tiene mejor transporte","Es más nueva"], answer:"Es más barata y más grande", explain:"'Option B is cheaper and larger'."},
+    {type:"reading", passage:"The team has considered two options for the new office. Option A is more expensive, but it is closer to downtown. Option B is cheaper and larger, though it is farther from public transport. The manager should decide by next week, since the current lease has already expired.",
+      q:"¿Qué ha pasado con el contrato actual?", options:["Ya venció","Se renovó","Sigue vigente por un año","No existe"], answer:"Ya venció", explain:"'The current lease has already expired' (presente perfecto)."},
+    {type:"reading", passage:"The team has considered two options for the new office. Option A is more expensive, but it is closer to downtown. Option B is cheaper and larger, though it is farther from public transport. The manager should decide by next week, since the current lease has already expired.",
+      q:"¿Para cuándo debe decidir el gerente?", options:["Para la próxima semana","Para hoy","Para fin de mes","Para el próximo año"], answer:"Para la próxima semana", explain:"'The manager should decide by next week'."}
+  ],
+  avanz1: [
+    {type:"reading", passage:"Never had the company faced such a competitive market. Had the board acted sooner, the losses could have been avoided. Consequently, management decided to revise the entire pricing strategy. As a result of this decision, the first quarter showed a moderate recovery.",
+      q:"¿Qué nunca había enfrentado la empresa?", options:["Un mercado tan competitivo","Una demanda legal","Una fusión","Una huelga"], answer:"Un mercado tan competitivo", explain:"'Never had the company faced such a competitive market' (inversión)."},
+    {type:"reading", passage:"Never had the company faced such a competitive market. Had the board acted sooner, the losses could have been avoided. Consequently, management decided to revise the entire pricing strategy. As a result of this decision, the first quarter showed a moderate recovery.",
+      q:"¿Qué habría pasado si la junta hubiera actuado antes?", options:["Se habrían evitado las pérdidas","Habrían ganado más","No habría cambiado nada","Habrían cerrado antes"], answer:"Se habrían evitado las pérdidas", explain:"Tercer condicional invertido: 'Had the board acted sooner, the losses could have been avoided'."},
+    {type:"reading", passage:"Never had the company faced such a competitive market. Had the board acted sooner, the losses could have been avoided. Consequently, management decided to revise the entire pricing strategy. As a result of this decision, the first quarter showed a moderate recovery.",
+      q:"¿Qué decidió la gerencia en consecuencia?", options:["Revisar la estrategia de precios","Despedir empleados","Cerrar una sede","Bajar la calidad"], answer:"Revisar la estrategia de precios", explain:"'Consequently, management decided to revise the entire pricing strategy'."},
+    {type:"reading", passage:"Never had the company faced such a competitive market. Had the board acted sooner, the losses could have been avoided. Consequently, management decided to revise the entire pricing strategy. As a result of this decision, the first quarter showed a moderate recovery.",
+      q:"¿Qué mostró el primer trimestre?", options:["Una recuperación moderada","Una caída total","Ninguna diferencia","Una recuperación total"], answer:"Una recuperación moderada", explain:"'The first quarter showed a moderate recovery'."}
+  ],
+  avanz2: [
+    {type:"reading", passage:"Ladies and gentlemen, I strongly believe that investing in employee training is not an expense — it is an investment in our future. Companies that prioritize development consistently outperform their competitors. Therefore, I urge the board to approve this proposal without further delay.",
+      q:"¿Cómo describe la capacitación de empleados?", options:["Como una inversión, no un gasto","Como un gasto innecesario","Como algo opcional","Como un riesgo"], answer:"Como una inversión, no un gasto", explain:"'It is not an expense — it is an investment in our future'."},
+    {type:"reading", passage:"Ladies and gentlemen, I strongly believe that investing in employee training is not an expense — it is an investment in our future. Companies that prioritize development consistently outperform their competitors. Therefore, I urge the board to approve this proposal without further delay.",
+      q:"¿Qué logran las empresas que priorizan el desarrollo?", options:["Superan a sus competidores","Pierden dinero","Se estancan","Despiden más gente"], answer:"Superan a sus competidores", explain:"'Consistently outperform their competitors'."},
+    {type:"reading", passage:"Ladies and gentlemen, I strongly believe that investing in employee training is not an expense — it is an investment in our future. Companies that prioritize development consistently outperform their competitors. Therefore, I urge the board to approve this proposal without further delay.",
+      q:"¿Qué pide al directorio?", options:["Que apruebe la propuesta sin más demora","Que la rechace","Que la posponga un año","Que pida más información"], answer:"Que apruebe la propuesta sin más demora", explain:"'I urge the board to approve this proposal without further delay'."},
+    {type:"reading", passage:"Ladies and gentlemen, I strongly believe that investing in employee training is not an expense — it is an investment in our future. Companies that prioritize development consistently outperform their competitors. Therefore, I urge the board to approve this proposal without further delay.",
+      q:"¿Cuál es el tono del discurso?", options:["Persuasivo","Neutral","Indiferente","Sarcástico"], answer:"Persuasivo", explain:"Usa argumentos y un llamado a la acción ('I urge...') — es un discurso persuasivo."}
+  ],
+  avanz3: [
+    {type:"reading", passage:"Our latest project focuses on reducing operational costs. This initiative involves automating repetitive tasks across departments. The effort has already cut processing time by thirty percent. Moving forward, the team plans to expand the system to two additional branches.",
+      q:"¿En qué se enfoca el proyecto?", options:["En reducir costos operativos","En aumentar ventas","En contratar personal","En abrir una nueva sede"], answer:"En reducir costos operativos", explain:"'Our latest project focuses on reducing operational costs'."},
+    {type:"reading", passage:"Our latest project focuses on reducing operational costs. This initiative involves automating repetitive tasks across departments. The effort has already cut processing time by thirty percent. Moving forward, the team plans to expand the system to two additional branches.",
+      q:"¿Qué implica la iniciativa?", options:["Automatizar tareas repetitivas","Contratar más gente","Eliminar un departamento","Reducir sueldos"], answer:"Automatizar tareas repetitivas", explain:"'This initiative involves automating repetitive tasks across departments'."},
+    {type:"reading", passage:"Our latest project focuses on reducing operational costs. This initiative involves automating repetitive tasks across departments. The effort has already cut processing time by thirty percent. Moving forward, the team plans to expand the system to two additional branches.",
+      q:"¿En cuánto se redujo el tiempo de procesamiento?", options:["En treinta por ciento","En diez por ciento","En cincuenta por ciento","No se redujo"], answer:"En treinta por ciento", explain:"'Cut processing time by thirty percent'."},
+    {type:"reading", passage:"Our latest project focuses on reducing operational costs. This initiative involves automating repetitive tasks across departments. The effort has already cut processing time by thirty percent. Moving forward, the team plans to expand the system to two additional branches.",
+      q:"¿Qué planea el equipo a futuro?", options:["Expandir el sistema a dos sucursales más","Cancelar el proyecto","Reducir el equipo","Vender la empresa"], answer:"Expandir el sistema a dos sucursales más", explain:"'The team plans to expand the system to two additional branches'."}
+  ],
+  avanz4: [
+    {type:"reading", passage:"Having reviewed the weekly reports, the director noticed a steady increase in sales. Encouraged by these results, she scheduled a meeting to discuss expansion plans. Faced with limited resources, however, the team must prioritize which regions to target first.",
+      q:"¿Qué notó la directora tras revisar los reportes?", options:["Un aumento constante en ventas","Una caída en ventas","Ningún cambio","Un error contable"], answer:"Un aumento constante en ventas", explain:"'The director noticed a steady increase in sales'."},
+    {type:"reading", passage:"Having reviewed the weekly reports, the director noticed a steady increase in sales. Encouraged by these results, she scheduled a meeting to discuss expansion plans. Faced with limited resources, however, the team must prioritize which regions to target first.",
+      q:"¿Qué hizo animada por los resultados?", options:["Programó una reunión sobre expansión","Renunció","Bajó los precios","Despidió al equipo"], answer:"Programó una reunión sobre expansión", explain:"'Encouraged by these results, she scheduled a meeting to discuss expansion plans'."},
+    {type:"reading", passage:"Having reviewed the weekly reports, the director noticed a steady increase in sales. Encouraged by these results, she scheduled a meeting to discuss expansion plans. Faced with limited resources, however, the team must prioritize which regions to target first.",
+      q:"¿Con qué se enfrenta el equipo?", options:["Recursos limitados","Demasiado presupuesto","Falta de clientes","Exceso de personal"], answer:"Recursos limitados", explain:"'Faced with limited resources'."},
+    {type:"reading", passage:"Having reviewed the weekly reports, the director noticed a steady increase in sales. Encouraged by these results, she scheduled a meeting to discuss expansion plans. Faced with limited resources, however, the team must prioritize which regions to target first.",
+      q:"¿Qué deben priorizar?", options:["Qué regiones atender primero","Qué empleado despedir","Qué producto eliminar","Qué precio subir"], answer:"Qué regiones atender primero", explain:"'The team must prioritize which regions to target first'."}
+  ],
+  avanz5: [
+    {type:"reading", passage:"The meeting is scheduled to start promptly at nine. Each department will have exactly five minutes to present their updates, followed by a short Q&A. Given the tight agenda, participants are asked to keep their comments concise and relevant.",
+      q:"¿A qué hora empieza la reunión?", options:["A las nueve en punto","A las ocho","A las diez","A las nueve y media"], answer:"A las nueve en punto", explain:"'Scheduled to start promptly at nine'."},
+    {type:"reading", passage:"The meeting is scheduled to start promptly at nine. Each department will have exactly five minutes to present their updates, followed by a short Q&A. Given the tight agenda, participants are asked to keep their comments concise and relevant.",
+      q:"¿Cuánto tiempo tiene cada departamento?", options:["Cinco minutos","Diez minutos","Una hora","Dos minutos"], answer:"Cinco minutos", explain:"'Exactly five minutes to present their updates'."},
+    {type:"reading", passage:"The meeting is scheduled to start promptly at nine. Each department will have exactly five minutes to present their updates, followed by a short Q&A. Given the tight agenda, participants are asked to keep their comments concise and relevant.",
+      q:"¿Qué sigue después de cada presentación?", options:["Una breve ronda de preguntas","Un receso","El almuerzo","Nada"], answer:"Una breve ronda de preguntas", explain:"'Followed by a short Q&A'."},
+    {type:"reading", passage:"The meeting is scheduled to start promptly at nine. Each department will have exactly five minutes to present their updates, followed by a short Q&A. Given the tight agenda, participants are asked to keep their comments concise and relevant.",
+      q:"¿Qué se pide a los participantes?", options:["Que sean concisos y relevantes","Que lleguen tarde","Que no hablen","Que se extiendan"], answer:"Que sean concisos y relevantes", explain:"'Participants are asked to keep their comments concise and relevant'."}
+  ],
+  avanz6: [
+    {type:"reading", passage:"The quarterly meeting covered three main topics. First, the sales team raised a concern about declining conversion rates. Second, management proposed to take into account customer feedback before launching the next product. Finally, after a long debate, the board reached a consensus on the marketing budget.",
+      q:"¿Cuántos temas cubrió la reunión?", options:["Tres","Dos","Cuatro","Uno"], answer:"Tres", explain:"'The quarterly meeting covered three main topics'."},
+    {type:"reading", passage:"The quarterly meeting covered three main topics. First, the sales team raised a concern about declining conversion rates. Second, management proposed to take into account customer feedback before launching the next product. Finally, after a long debate, the board reached a consensus on the marketing budget.",
+      q:"¿Qué preocupación planteó el equipo de ventas?", options:["La caída en las tasas de conversión","La falta de presupuesto","Un problema legal","La rotación de personal"], answer:"La caída en las tasas de conversión", explain:"'Raised a concern about declining conversion rates'."},
+    {type:"reading", passage:"The quarterly meeting covered three main topics. First, the sales team raised a concern about declining conversion rates. Second, management proposed to take into account customer feedback before launching the next product. Finally, after a long debate, the board reached a consensus on the marketing budget.",
+      q:"¿Qué propuso la gerencia?", options:["Tomar en cuenta la retroalimentación de clientes","Cancelar el producto","Subir los precios","Despedir al equipo de ventas"], answer:"Tomar en cuenta la retroalimentación de clientes", explain:"'Proposed to take into account customer feedback'."},
+    {type:"reading", passage:"The quarterly meeting covered three main topics. First, the sales team raised a concern about declining conversion rates. Second, management proposed to take into account customer feedback before launching the next product. Finally, after a long debate, the board reached a consensus on the marketing budget.",
+      q:"¿A qué llegó finalmente el directorio?", options:["A un consenso sobre el presupuesto de marketing","A una votación empatada","A cancelar la reunión","A ninguna conclusión"], answer:"A un consenso sobre el presupuesto de marketing", explain:"'The board reached a consensus on the marketing budget'."}
+  ]
+};
+
+/* ============================================================
+   EXAM_LISTENING — banco de listening garantizado por examen.
+   Varios niveles del currículo original casi no tienen ejercicios
+   type:"listen" en sus unidades (el listening quedaba fuera del
+   examen por falta de contenido, no por diseño). Este banco asegura
+   que TODO examen tenga sección de listening real, nivel-calibrada,
+   sin depender de cuántos ejercicios "listen" haya en las unidades.
+   ============================================================ */
+const EXAM_LISTENING = {
+  basico1: [
+    {type:"listen", audio:"My name is Laura", q:"¿Qué escuchaste?", options:["My name is Laura","My name is Ana","Your name is Laura","His name is Laura"], answer:"My name is Laura"},
+    {type:"listen", audio:"I am a student", q:"¿Qué escuchaste?", options:["I am a student","I am a teacher","I am a doctor","I am an engineer"], answer:"I am a student"}
+  ],
+  basico2: [
+    {type:"listen", audio:"There are three bedrooms", q:"¿Qué escuchaste?", options:["There are three bedrooms","There are two bedrooms","There is one bedroom","There are four bedrooms"], answer:"There are three bedrooms"},
+    {type:"listen", audio:"I wake up at seven", q:"¿Qué escuchaste?", options:["I wake up at seven","I wake up at six","I wake up at eight","I wake up at nine"], answer:"I wake up at seven"}
+  ],
+  basico3: [
+    {type:"listen", audio:"There is a park near my house", q:"¿Qué escuchaste?", options:["There is a park near my house","There is a lake near my house","There is a school near my house","There is a store near my house"], answer:"There is a park near my house"},
+    {type:"listen", audio:"I go to the park with my dog", q:"¿Qué escuchaste?", options:["I go to the park with my dog","I go to the park with my cat","I go to the park with my friend","I go to the park alone"], answer:"I go to the park with my dog"}
+  ],
+  basico4: [
+    {type:"listen", audio:"He never works on Sundays", q:"¿Qué escuchaste?", options:["He never works on Sundays","He always works on Sundays","He sometimes works on Sundays","He works on Saturdays"], answer:"He never works on Sundays"},
+    {type:"listen", audio:"She usually studies in the evening", q:"¿Qué escuchaste?", options:["She usually studies in the evening","She usually studies in the morning","She never studies","She studies at noon"], answer:"She usually studies in the evening"}
+  ],
+  inter1: [
+    {type:"listen", audio:"She is currently working on a new project", q:"¿Qué escuchaste?", options:["She is currently working on a new project","She finished a new project","She is looking for a new project","She canceled the project"], answer:"She is currently working on a new project"},
+    {type:"listen", audio:"I admire her because she never gives up", q:"¿Qué escuchaste?", options:["I admire her because she never gives up","I admire her because she is rich","I admire her because she travels a lot","I admire her because she is famous"], answer:"I admire her because she never gives up"}
+  ],
+  inter2: [
+    {type:"listen", audio:"The policy was announced last week", q:"¿Qué escuchaste?", options:["The policy was announced last week","The policy was canceled last week","The policy will be announced next week","The policy was changed yesterday"], answer:"The policy was announced last week"},
+    {type:"listen", audio:"Employees are required to complete the training", q:"¿Qué escuchaste?", options:["Employees are required to complete the training","Employees are allowed to skip the training","Managers must complete the training","The training was canceled"], answer:"Employees are required to complete the training"}
+  ],
+  inter3: [
+    {type:"listen", audio:"She said that the company was growing fast", q:"¿Qué escuchaste?", options:["She said that the company was growing fast","She said that the company was closing","She said that the company was small","She said that the company had no plans"], answer:"She said that the company was growing fast"},
+    {type:"listen", audio:"He asked if the position included travel", q:"¿Qué escuchaste?", options:["He asked if the position included travel","He asked if the position paid well","He asked if the position was full-time","He asked if the position was remote"], answer:"He asked if the position included travel"}
+  ],
+  inter4: [
+    {type:"listen", audio:"The lease has already expired", q:"¿Qué escuchaste?", options:["The lease has already expired","The lease was just signed","The lease will expire next year","The lease was canceled"], answer:"The lease has already expired"},
+    {type:"listen", audio:"The manager should decide by next week", q:"¿Qué escuchaste?", options:["The manager should decide by next week","The manager already decided","The manager will never decide","The manager decided last week"], answer:"The manager should decide by next week"}
+  ],
+  avanz1: [
+    {type:"listen", audio:"Never had the company faced such competition", q:"¿Qué escuchaste?", options:["Never had the company faced such competition","The company always faced competition","The company had no competitors","The company avoided competition"], answer:"Never had the company faced such competition"},
+    {type:"listen", audio:"As a result, the team revised the strategy", q:"¿Qué escuchaste?", options:["As a result, the team revised the strategy","As a result, the team quit the strategy","The team ignored the strategy","The strategy stayed the same"], answer:"As a result, the team revised the strategy"}
+  ],
+  avanz2: [
+    {type:"listen", audio:"Investing in training is not an expense", q:"¿Qué escuchaste?", options:["Investing in training is not an expense","Training is always too expensive","Training should be canceled","Training is optional for managers"], answer:"Investing in training is not an expense"},
+    {type:"listen", audio:"I urge the board to approve this proposal", q:"¿Qué escuchaste?", options:["I urge the board to approve this proposal","I urge the board to reject this proposal","I urge the board to postpone the vote","I urge the board to ignore this proposal"], answer:"I urge the board to approve this proposal"}
+  ],
+  avanz3: [
+    {type:"listen", audio:"The project focuses on reducing costs", q:"¿Qué escuchaste?", options:["The project focuses on reducing costs","The project focuses on increasing sales","The project focuses on hiring staff","The project focuses on marketing"], answer:"The project focuses on reducing costs"},
+    {type:"listen", audio:"The team plans to expand to two branches", q:"¿Qué escuchaste?", options:["The team plans to expand to two branches","The team plans to close two branches","The team plans to merge with another company","The team plans to stay the same size"], answer:"The team plans to expand to two branches"}
+  ],
+  avanz4: [
+    {type:"listen", audio:"Having reviewed the reports, she noticed an increase", q:"¿Qué escuchaste?", options:["Having reviewed the reports, she noticed an increase","Having reviewed the reports, she noticed a decrease","She never reviewed the reports","The reports showed no change"], answer:"Having reviewed the reports, she noticed an increase"},
+    {type:"listen", audio:"The team must prioritize which regions to target", q:"¿Qué escuchaste?", options:["The team must prioritize which regions to target","The team already targeted every region","The team canceled the regional plan","The team has unlimited resources"], answer:"The team must prioritize which regions to target"}
+  ],
+  avanz5: [
+    {type:"listen", audio:"The meeting starts promptly at nine", q:"¿Qué escuchaste?", options:["The meeting starts promptly at nine","The meeting starts at eight","The meeting was canceled","The meeting starts at noon"], answer:"The meeting starts promptly at nine"},
+    {type:"listen", audio:"Each department has five minutes to present", q:"¿Qué escuchaste?", options:["Each department has five minutes to present","Each department has one hour to present","Only one department will present","There is no time limit"], answer:"Each department has five minutes to present"}
+  ],
+  avanz6: [
+    {type:"listen", audio:"The team raised a concern about the budget", q:"¿Qué escuchaste?", options:["The team raised a concern about the budget","The team approved the budget immediately","The team ignored the budget issue","There was no discussion about the budget"], answer:"The team raised a concern about the budget"},
+    {type:"listen", audio:"They reached a consensus by the end of the day", q:"¿Qué escuchaste?", options:["They reached a consensus by the end of the day","They never agreed on anything","The meeting was postponed","They disagreed until the next day"], answer:"They reached a consensus by the end of the day"}
+  ]
+};
 
 /* ============================================================
    CHECKPOINTS — repaso acumulado cada 3 niveles
@@ -1838,7 +2191,10 @@ let state = {
   examMode: false,
   checkpointMode: false,
   examExercises: [],
-  examScore: {correct:0, total:0}
+  examScore: {correct:0, total:0},
+  examLog: [],           // [{q, type, userAnswer, correctAnswer, ok, explain}] del intento de examen actual
+  lastExamPool: {},       // {"basico1": ["pregunta1","pregunta2",...], "checkpoint-0": [...]} — preguntas usadas en el último intento reprobado, para no repetirlas en el siguiente
+  examAttempt: {}         // {"basico1": 2, "checkpoint-0": 1} — número de intento actual por nivel/checkpoint
 };
 
 async function loadState(){
@@ -2104,6 +2460,10 @@ function renderExercise(){
     html += `<button class="q-audio-btn" onclick="speak('${ex.target.replace(/'/g,"\\'")}')">🔊 Escuchar pronunciación</button><br>`;
     html += `<button class="mic-btn" id="mic-btn" onclick="startSpeaking('${ex.target.replace(/'/g,"\\'")}')">🎤 Grabar mi voz</button>`;
     html += `<div class="speech-result" id="speech-result"></div>`;
+    html += `<div class="speech-fallback" id="speech-fallback" style="display:none;">
+      <input type="text" class="translate-input" id="speech-fallback-input" placeholder="Tu navegador no tiene micrófono por voz — escribe aquí la frase en inglés" autocomplete="off">
+      <button class="mic-btn" onclick="submitSpeakingFallback('${ex.target.replace(/'/g,"\\'")}')">✓ Enviar</button>
+    </div>`;
   } else if(ex.type==='freetalk'){
     if(ex.prompts && ex.prompts.length){
       html += `<div class="freetalk-hint">💡 Ideas que puedes usar (no obligatorias):</div>`;
@@ -2111,6 +2471,10 @@ function renderExercise(){
     }
     html += `<button class="mic-btn" id="mic-btn" onclick="startFreeSpeaking()">🎤 Grabar mi respuesta libre</button>`;
     html += `<div class="speech-result" id="speech-result"></div>`;
+    html += `<div class="speech-fallback" id="speech-fallback" style="display:none;">
+      <textarea class="freewrite-textarea" id="speech-fallback-input" placeholder="Tu navegador no tiene micrófono por voz — escribe aquí lo que dirías en inglés"></textarea>
+      <button class="mic-btn" onclick="submitFreetalkFallback()">✓ Enviar</button>
+    </div>`;
   } else if(ex.type==='freewrite'){
     if(ex.prompts && ex.prompts.length){
       html += `<div class="freetalk-hint">💡 Ideas que puedes usar (no obligatorias):</div>`;
@@ -2124,18 +2488,63 @@ function renderExercise(){
   wrap.innerHTML = html;
 
   if(ex.type==='listen'){ setTimeout(()=>speak(ex.audio), 350); }
+  if(ex.type==='speaking' || ex.type==='freetalk'){ checkSpeechSupport(); }
+}
+
+// Si el navegador no soporta reconocimiento de voz (ej. Safari/iOS en muchos casos),
+// oculta el botón de micrófono y muestra un campo de texto para escribir la respuesta,
+// así el ejercicio sigue siendo evaluable en vez de quedar bloqueado o marcado siempre como mal.
+function checkSpeechSupport(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    const micBtn = document.getElementById('mic-btn');
+    const fallback = document.getElementById('speech-fallback');
+    if(micBtn) micBtn.style.display = 'none';
+    if(fallback) fallback.style.display = 'block';
+  }
+}
+
+function submitSpeakingFallback(target){
+  const input = document.getElementById('speech-fallback-input');
+  const text = (input ? input.value : '').trim();
+  if(!text) return;
+  window.lastSpeechResult = text;
+  const resultBox = document.getElementById('speech-result');
+  if(resultBox){
+    resultBox.textContent = `Escribiste: "${text}"`;
+    resultBox.classList.add('show');
+  }
+  input.disabled = true;
+  document.getElementById('continue-btn').classList.add('ready');
+}
+
+function submitFreetalkFallback(){
+  const input = document.getElementById('speech-fallback-input');
+  const text = (input ? input.value : '').trim();
+  if(!text) return;
+  window.lastSpeechResult = text;
+  const resultBox = document.getElementById('speech-result');
+  if(resultBox){
+    resultBox.textContent = `Escribiste: "${text}"`;
+    resultBox.classList.add('show');
+  }
+  input.disabled = true;
+  document.getElementById('continue-btn').classList.add('ready');
 }
 
 function shuffleArr(a){ const arr=[...a]; for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
 
 function startExam(levelKey){
   const level = CURRICULUM.find(l=>l.key===levelKey);
-  const pool = buildExamPool(level);
+  const excludeQs = state.lastExamPool[levelKey] || [];
+  const pool = buildExamPool(level, excludeQs);
   state.currentLevelKey = levelKey;
   state.currentUnitIdx = null;
   state.examMode = true;
   state.examExercises = pool;
   state.examScore = {correct:0, total: pool.length};
+  state.examLog = [];
+  state.examAttempt[levelKey] = (state.examAttempt[levelKey] || 0) + 1;
   state.exIdx = 0;
   state.order = pool.map((_,i)=>i);
   renderHUD();
@@ -2143,21 +2552,55 @@ function startExam(levelKey){
   renderExercise();
 }
 
-function buildExamPool(level){
+// Elige hasta n ejercicios de un pool, priorizando los que NO estén en excludeQs
+// (preguntas usadas en el intento anterior reprobado). Si no alcanzan frescos, completa con los ya usados.
+function pickAvoiding(pool, n, excludeQs){
+  excludeQs = excludeQs || [];
+  const fresh = pool.filter(e=> !excludeQs.includes(e.q));
+  const chosen = fresh.slice(0, n);
+  if(chosen.length < n){
+    const usedAlready = pool.filter(e=> excludeQs.includes(e.q));
+    chosen.push(...usedAlready.slice(0, n - chosen.length));
+  }
+  return chosen;
+}
+
+function buildExamPool(level, excludeQs){
   let all = [];
   level.units.forEach(u=> u.exercises.forEach(e=> all.push(e)));
-  const speaking = shuffleArr(all.filter(e=>e.type==='speaking'));
-  const rest = shuffleArr(all.filter(e=>e.type!=='speaking'));
-  let pool = [];
-  if(speaking.length) pool.push(speaking[0]);
-  pool = pool.concat(rest);
-  pool = pool.slice(0, Math.min(14, pool.length));
-  return shuffleArr(pool);
+
+  // Sección de lectura: SIEMPRE el bloque fijo de 4 preguntas sobre el mismo texto, nivel-calibrado.
+  const readingBlock = (EXAM_READING[level.key] || []).slice(0, 4);
+
+  const speakingPool = shuffleArr(all.filter(e=>e.type==='speaking'));
+  const listeningPool = shuffleArr(all.filter(e=>e.type==='listen').concat(EXAM_LISTENING[level.key] || []));
+  const writingPool = shuffleArr(all.filter(e=>e.type==='translate' || e.type==='write'));
+  const grammarPool = shuffleArr(all.filter(e=>e.type==='mcq' || e.type==='fillblank'));
+
+  const speaking = pickAvoiding(speakingPool, 1, excludeQs);
+  const listening = pickAvoiding(listeningPool, 2, excludeQs);
+  const writing = pickAvoiding(writingPool, 2, excludeQs);
+
+  const targetTotal = 16;
+  const fixedCount = readingBlock.length + speaking.length + listening.length + writing.length;
+  const grammarCount = Math.max(0, targetTotal - fixedCount);
+  const grammar = pickAvoiding(grammarPool, grammarCount, excludeQs);
+
+  let pool = readingBlock.concat(shuffleArr([...speaking, ...listening, ...writing, ...grammar]));
+
+  // Si el nivel es muy chico y no alcanzó para completar el total, rellena con lo que quede sin repetir.
+  if(pool.length < targetTotal){
+    const usedQs = pool.map(e=>e.q);
+    const rest = shuffleArr(all.filter(e=> !usedQs.includes(e.q) && e.type!=='freetalk' && e.type!=='freewrite'));
+    pool = pool.concat(rest.slice(0, targetTotal - pool.length));
+  }
+  return pool;
 }
 
 function startCheckpoint(boundaryIdx){
   const groupLevels = getCheckpointGroupLevels(boundaryIdx);
-  const pool = buildCheckpointPool(groupLevels);
+  const excludeQs = state.lastExamPool['checkpoint-'+boundaryIdx] || [];
+  const pool = buildCheckpointPool(groupLevels, excludeQs);
   state.currentLevelKey = null;
   state.currentUnitIdx = null;
   state.currentCheckpointIdx = boundaryIdx;
@@ -2165,6 +2608,8 @@ function startCheckpoint(boundaryIdx){
   state.checkpointMode = true;
   state.examExercises = pool;
   state.examScore = {correct:0, total: pool.length};
+  state.examLog = [];
+  state.examAttempt['checkpoint-'+boundaryIdx] = (state.examAttempt['checkpoint-'+boundaryIdx] || 0) + 1;
   state.exIdx = 0;
   state.order = pool.map((_,i)=>i);
   renderHUD();
@@ -2172,16 +2617,38 @@ function startCheckpoint(boundaryIdx){
   renderExercise();
 }
 
-function buildCheckpointPool(groupLevels){
+function buildCheckpointPool(groupLevels, excludeQs){
   let all = [];
   groupLevels.forEach(level=> level.units.forEach(u=> u.exercises.forEach(e=> all.push(e))));
-  const speaking = shuffleArr(all.filter(e=>e.type==='speaking'));
-  const rest = shuffleArr(all.filter(e=>e.type!=='speaking'));
-  let pool = [];
-  pool = pool.concat(speaking.slice(0, Math.min(2, speaking.length)));
-  pool = pool.concat(rest);
-  pool = pool.slice(0, Math.min(20, pool.length));
-  return shuffleArr(pool);
+
+  // Sección de lectura del checkpoint: se toma el bloque de lectura del nivel más avanzado del grupo
+  // (el más exigente), para que el repaso acumulado también incluya comprensión de lectura real.
+  const topLevel = groupLevels[groupLevels.length - 1];
+  const readingBlock = (EXAM_READING[topLevel.key] || []).slice(0, 4);
+
+  const speakingPool = shuffleArr(all.filter(e=>e.type==='speaking'));
+  const groupListeningBank = groupLevels.reduce((acc,l)=> acc.concat(EXAM_LISTENING[l.key] || []), []);
+  const listeningPool = shuffleArr(all.filter(e=>e.type==='listen').concat(groupListeningBank));
+  const writingPool = shuffleArr(all.filter(e=>e.type==='translate' || e.type==='write'));
+  const grammarPool = shuffleArr(all.filter(e=>e.type==='mcq' || e.type==='fillblank'));
+
+  const speaking = pickAvoiding(speakingPool, 2, excludeQs);
+  const listening = pickAvoiding(listeningPool, 3, excludeQs);
+  const writing = pickAvoiding(writingPool, 3, excludeQs);
+
+  const targetTotal = 22;
+  const fixedCount = readingBlock.length + speaking.length + listening.length + writing.length;
+  const grammarCount = Math.max(0, targetTotal - fixedCount);
+  const grammar = pickAvoiding(grammarPool, grammarCount, excludeQs);
+
+  let pool = readingBlock.concat(shuffleArr([...speaking, ...listening, ...writing, ...grammar]));
+
+  if(pool.length < targetTotal){
+    const usedQs = pool.map(e=>e.q);
+    const rest = shuffleArr(all.filter(e=> !usedQs.includes(e.q) && e.type!=='freetalk' && e.type!=='freewrite'));
+    pool = pool.concat(rest.slice(0, targetTotal - pool.length));
+  }
+  return pool;
 }
 
 function getExerciseList(){
@@ -2192,31 +2659,40 @@ function finishExam(){
   if(state.checkpointMode){ return finishCheckpoint(); }
   const level = CURRICULUM.find(l=>l.key===state.currentLevelKey);
   const pct = Math.round(state.examScore.correct/state.examScore.total*100);
-  const passed = pct >= 80;
+  const passed = pct >= 85;
   if(passed){
     state.completedLevels[state.currentLevelKey] = true;
     state.xp += 50;
+    delete state.lastExamPool[state.currentLevelKey];
+    delete state.examAttempt[state.currentLevelKey];
+  } else {
+    state.lastExamPool[state.currentLevelKey] = state.examExercises.map(e=>e.q);
   }
   state.examMode = false;
   saveState();
   renderHUD();
   document.getElementById('result-unit-name').textContent = passed
     ? `¡Aprobaste el examen de ${level.name} con ${pct}%! Siguiente nivel desbloqueado.`
-    : `Sacaste ${pct}%. Necesitas 80% para aprobar. Repasa las unidades y vuelve a intentarlo.`;
+    : `Sacaste ${pct}%. Necesitas 85% para aprobar. Revisa la corrección abajo.`;
   document.getElementById('result-xp').textContent = passed ? '+50' : '+0';
   document.getElementById('result-streak').textContent = state.streak;
   document.querySelector('#screen-result .stamp-big').textContent = passed ? '✓' : '↺';
   document.querySelector('#screen-result h2').textContent = passed ? '¡Examen aprobado!' : 'Todavía no alcanza';
+  renderExamReview(passed, ()=>startExam(state.currentLevelKey), (state.examAttempt[state.currentLevelKey]||1)+1);
   showScreen('result');
 }
 
 function finishCheckpoint(){
   const boundaryIdx = state.currentCheckpointIdx;
   const pct = Math.round(state.examScore.correct/state.examScore.total*100);
-  const passed = pct >= 80;
+  const passed = pct >= 85;
   if(passed){
     state.completedCheckpoints[boundaryIdx] = true;
     state.xp += 80;
+    delete state.lastExamPool['checkpoint-'+boundaryIdx];
+    delete state.examAttempt['checkpoint-'+boundaryIdx];
+  } else {
+    state.lastExamPool['checkpoint-'+boundaryIdx] = state.examExercises.map(e=>e.q);
   }
   state.examMode = false;
   state.checkpointMode = false;
@@ -2224,12 +2700,52 @@ function finishCheckpoint(){
   renderHUD();
   document.getElementById('result-unit-name').textContent = passed
     ? `¡Aprobaste el checkpoint de repaso acumulado con ${pct}%! Siguiente bloque desbloqueado.`
-    : `Sacaste ${pct}%. Necesitas 80% para aprobar el checkpoint. Repasa los niveles anteriores y vuelve a intentarlo.`;
+    : `Sacaste ${pct}%. Necesitas 85% para aprobar el checkpoint. Revisa la corrección abajo.`;
   document.getElementById('result-xp').textContent = passed ? '+80' : '+0';
   document.getElementById('result-streak').textContent = state.streak;
   document.querySelector('#screen-result .stamp-big').textContent = passed ? '🏆' : '↺';
   document.querySelector('#screen-result h2').textContent = passed ? '¡Checkpoint aprobado!' : 'Todavía no alcanza';
+  renderExamReview(passed, ()=>startCheckpoint(boundaryIdx), (state.examAttempt['checkpoint-'+boundaryIdx]||1)+1);
   showScreen('result');
+}
+
+// Construye la corrección del examen (solo cuando NO se aprobó) y configura los botones
+// de la pantalla de resultado. Cuando se aprueba, o cuando el resultado es de una unidad
+// normal (no examen), oculta la corrección y deja solo "Continuar".
+function renderExamReview(passed, retryFn, nextAttemptNum){
+  const box = document.getElementById('exam-review');
+  const retryBtn = document.getElementById('result-retry-btn');
+  const continueBtn = document.getElementById('result-continue-btn');
+
+  if(passed || !state.examLog.length){
+    box.className = 'exam-review';
+    box.innerHTML = '';
+    retryBtn.style.display = 'none';
+    continueBtn.textContent = 'Continuar';
+    return;
+  }
+
+  const wrongCount = state.examLog.filter(l=>!l.ok).length;
+  let html = `<h3>Corrección (${state.examLog.length - wrongCount} bien, ${wrongCount} mal, de ${state.examLog.length})</h3>`;
+  state.examLog.forEach(l=>{
+    html += `<div class="exam-review-item ${l.ok?'ok':'bad'}">
+      <p class="q">${l.ok?'✓':'✕'} ${l.q}</p>
+      <p class="ua">Tu respuesta: ${l.userAnswer || '(en blanco)'}</p>
+      ${(!l.ok && l.correctAnswer) ? `<p class="ca">✓ Respuesta correcta: ${l.correctAnswer}</p>` : ''}
+      ${(!l.ok && l.explain) ? `<p class="ex">Por qué: ${l.explain}</p>` : ''}
+    </div>`;
+  });
+  box.className = 'exam-review show';
+  box.innerHTML = html;
+
+  retryBtn.style.display = 'inline-block';
+  retryBtn.textContent = `Ya revisé mi corrección — iniciar intento ${nextAttemptNum}`;
+  window._retryExamFn = retryFn;
+  continueBtn.textContent = 'Salir y repasar unidades primero';
+}
+
+function retryExamAttempt(){
+  if(typeof window._retryExamFn === 'function') window._retryExamFn();
 }
 
 /* ---- Reconocimiento de voz (speaking) ---- */
@@ -2485,11 +3001,13 @@ function handleContinue(){
   const list = getExerciseList();
   const ex = list[state.order[state.exIdx]];
   let ok = false;
+  let userAnswerText = '';
 
   if(ex.type==='mcq' || ex.type==='fillblank' || ex.type==='listen' || ex.type==='reading'){
     const picked = document.querySelector('.opt-btn[data-picked="true"]');
     if(!picked) return;
     ok = normalize(picked.textContent) === normalize(ex.answer);
+    userAnswerText = picked.textContent;
     document.querySelectorAll('.opt-btn').forEach(b=>{
       b.classList.add('disabled');
       if(normalize(b.textContent)===normalize(ex.answer)) b.classList.add('correct');
@@ -2499,13 +3017,16 @@ function handleContinue(){
     const input = document.getElementById('translate-input');
     const val = normalize(input.value);
     ok = val === normalize(ex.answer) || (ex.accepted||[]).some(a=>normalize(a)===val);
+    userAnswerText = input.value;
     input.disabled = true;
   } else if(ex.type==='match'){
     ok = true; // ya se validó par por par
+    userAnswerText = '—';
   } else if(ex.type==='speaking'){
     const heard = window.lastSpeechResult || '';
     const score = similarity(heard, ex.target);
     ok = score >= 0.6;
+    userAnswerText = heard || '(sin audio detectado)';
     const micBtn = document.getElementById('mic-btn');
     if(micBtn) micBtn.disabled = true;
   } else if(ex.type==='freetalk'){
@@ -2523,6 +3044,17 @@ function handleContinue(){
     if(ta) ta.disabled = true;
     const gbtn = document.getElementById('grammar-btn');
     if(gbtn) gbtn.disabled = true;
+  }
+
+  if(state.examMode && ex.type!=='freetalk' && ex.type!=='freewrite'){
+    state.examLog.push({
+      q: ex.q || '',
+      type: ex.type,
+      userAnswer: userAnswerText,
+      correctAnswer: ex.type==='speaking' ? ex.target : (ex.type==='match' ? '' : ex.answer),
+      ok: ok,
+      explain: ex.explain || ''
+    });
   }
 
   showFeedback(ok, ex);
@@ -2546,7 +3078,7 @@ function showFeedback(ok, ex){
     const nh = normalize(heard);
     const used = prompts.filter(p=> nh.includes(normalize(p)));
     const missed = prompts.filter(p=> !used.includes(p));
-    if(prompts.length){
+    if(prompts.length && !state.examMode){
       ebox.className = 'explain-box show';
       ebox.innerHTML = `<b>Ideas que usaste:</b> ${used.length ? used.join(', ') : 'ninguna de las sugeridas — está bien, no eran obligatorias.'}<br><b>Para la próxima podrías intentar:</b> ${missed.length ? missed.join(', ') : '¡usaste todas!'}`;
     } else {
@@ -2565,9 +3097,20 @@ function showFeedback(ok, ex){
   feedback.className = 'feedback show ' + (ok?'ok':'bad');
   feedback.textContent = ok ? '✓ ¡Correcto!' : '✕ No es correcto — sigue así';
 
-  if(ex && ex.explain){
-    ebox.className = 'explain-box show';
-    ebox.innerHTML = `<b>Por qué:</b> ${ex.explain}`;
+  if(ex && !state.examMode){
+    let boxHtml = '';
+    if(!ok){
+      const correctText = ex.type==='speaking' ? ex.target : ex.answer;
+      if(correctText) boxHtml += `<b>Respuesta correcta:</b> ${correctText}<br>`;
+    }
+    if(ex.explain) boxHtml += `<b>Por qué:</b> ${ex.explain}`;
+    if(boxHtml){
+      ebox.className = 'explain-box show';
+      ebox.innerHTML = boxHtml;
+    } else {
+      ebox.className = 'explain-box';
+      ebox.innerHTML = '';
+    }
   } else {
     ebox.className = 'explain-box';
     ebox.innerHTML = '';
@@ -2609,6 +3152,9 @@ function finishUnit(){
   document.getElementById('result-unit-name').textContent = `Has sellado "${getUnit().title}" en tu pasaporte.`;
   document.getElementById('result-xp').textContent = '+' + (getUnit().exercises.length*10);
   document.getElementById('result-streak').textContent = state.streak;
+  document.querySelector('#screen-result .stamp-big').textContent = '✓';
+  document.querySelector('#screen-result h2').textContent = '¡Unidad completada!';
+  renderExamReview(true, null);
   showScreen('result');
 }
 
