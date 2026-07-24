@@ -163,6 +163,32 @@
     padding:12px 14px;margin-bottom:10px;line-height:1.5;
   }
   .speech-result.show{display:block;}
+  .freetalk-hint{font-size:12.5px;color:var(--ink-soft);font-weight:700;margin-bottom:8px;}
+  .freetalk-prompts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+  .chip{
+    display:inline-block;background:#EFE6C9;color:var(--ink);border:1.5px solid var(--gold);
+    border-radius:20px;padding:6px 14px;font-size:13px;font-family:'IBM Plex Mono',monospace;
+  }
+  .freewrite-textarea{
+    width:100%;min-height:110px;border:2px solid var(--ink);border-radius:12px;padding:14px;
+    font-family:'Inter',sans-serif;font-size:15px;color:var(--ink);background:#fff;
+    resize:vertical;margin-bottom:12px;box-sizing:border-box;
+  }
+  .grammar-btn{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--ink);color:var(--gold);border:none;border-radius:30px;padding:12px 20px;
+    font-family:'Inter',sans-serif;font-weight:700;font-size:13.5px;cursor:pointer;margin:0 0 14px;
+  }
+  .grammar-btn:disabled{opacity:.6;}
+  .grammar-result{
+    display:none;font-size:13.5px;color:var(--ink-soft);background:#F1EEE4;border-radius:10px;
+    padding:12px 14px;margin-bottom:10px;line-height:1.6;
+  }
+  .grammar-result.show{display:block;}
+  .grammar-list{margin:8px 0 0;padding-left:18px;}
+  .grammar-list li{margin-bottom:10px;}
+  .g-bad{color:var(--error);font-weight:700;}
+  .g-fix{color:var(--success);font-weight:700;}
 
   .node.exam-node{
     border-color:var(--ink);background:var(--ink);width:84px;height:84px;
@@ -467,7 +493,8 @@ const CURRICULUM = [
           {type:"mcq", q:"'Her' se usa para:", options:["Ella (posesivo)","Él (posesivo)","Yo","Nosotros"], answer:"Ella (posesivo)", explain:"'Her' = 'de ella' — el dueño es mujer."},
           {type:"match", pairs:[["Mother","Madre"],["Father","Padre"],["Sister","Hermana"],["Brother","Hermano"]]},
           {type:"translate", q:"Traduce: 'Mi familia es grande'", answer:"my family is big", accepted:["my family's big"]},
-          {type:"reading", passage:"This is my family. My mother is a nurse. My father is an engineer. My sister is young. We are happy together.", q:"¿Qué es la madre?", options:["A nurse","An engineer","A student","A teacher"], answer:"A nurse"}
+          {type:"reading", passage:"This is my family. My mother is a nurse. My father is an engineer. My sister is young. We are happy together.", q:"¿Qué es la madre?", options:["A nurse","An engineer","A student","A teacher"], answer:"A nurse"},
+          {type:"freewrite", q:"Escribe 3-4 oraciones describiendo a tu familia: quiénes son y a qué se dedican.", prompts:["my mother is","my father is","my sister / brother","we are"]}
         ]
       },
       {
@@ -533,7 +560,8 @@ const CURRICULUM = [
           {type:"mcq", q:"'Doctor' es una profesión que significa:", options:["Médico","Profesor","Abogado","Ingeniero"], answer:"Médico"},
           {type:"translate", q:"Traduce: 'Hay dos gatos en la casa'", answer:"there are two cats in the house"},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"There is a book on the table"},
-          {type:"reading", passage:"There are three people in my office. There is a doctor, a teacher and an engineer. There are also two computers on the desk.", q:"¿Cuántas personas hay en la oficina?", options:["Three","Two","Four","One"], answer:"Three"}
+          {type:"reading", passage:"There are three people in my office. There is a doctor, a teacher and an engineer. There are also two computers on the desk.", q:"¿Cuántas personas hay en la oficina?", options:["Three","Two","Four","One"], answer:"Three"},
+          {type:"freetalk", q:"Describe a tu familia: cuántas personas son, quiénes son y a qué se dedican. Habla sin traducir en tu cabeza, solo suelta lo que sepas.", prompts:["there is / there are","family","brother / sister","doctor / teacher / engineer"]}
         ]
       }
     ]
@@ -622,7 +650,8 @@ const CURRICULUM = [
           {type:"mcq", q:"'At night' es una excepción porque:", options:["Usa 'at' aunque sea un periodo, no un punto exacto","Usa 'in' como las demás partes del día","No lleva preposición","Es un día específico"], answer:"Usa 'at' aunque sea un periodo, no un punto exacto"},
           {type:"translate", q:"Traduce: 'Tengo clase el lunes a las 7'", answer:"i have class on monday at 7", accepted:["i have class on monday at 7am","i have class monday at 7"]},
           {type:"listen", audio:"I study in the morning", q:"¿Qué escuchaste?", options:["I study in the morning","I study at night","I study on Monday","I study in July"], answer:"I study in the morning"},
-          {type:"reading", passage:"I have English class on Tuesday at six in the evening. In summer, I study more because I have free time.", q:"¿Qué día tiene clase?", options:["Tuesday","Monday","Sunday","Friday"], answer:"Tuesday"}
+          {type:"reading", passage:"I have English class on Tuesday at six in the evening. In summer, I study more because I have free time.", q:"¿Qué día tiene clase?", options:["Tuesday","Monday","Sunday","Friday"], answer:"Tuesday"},
+          {type:"freewrite", q:"Escribe sobre tu horario de la semana usando 'in', 'on' y 'at' para hablar de días y horas.", prompts:["on Monday","at seven","in the morning","in the evening"]}
         ]
       },
       {
@@ -664,7 +693,8 @@ const CURRICULUM = [
           {type:"mcq", q:"'Wake up' significa:", options:["Despertarse","Dormir","Trabajar","Comer"], answer:"Despertarse"},
           {type:"fillblank", q:"I ___ (take) a shower every morning.", options:["take","takes","taking","took"], answer:"take", explain:"Con 'I' el verbo va en forma base: take, sin 's'."},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"I can swim very well"},
-          {type:"reading", passage:"I wake up at six and take a shower. I can cook breakfast quickly. Then I go to work. I can't be late!", q:"¿Qué puede hacer rápido?", options:["Cook breakfast","Drive","Swim","Study"], answer:"Cook breakfast"}
+          {type:"reading", passage:"I wake up at six and take a shower. I can cook breakfast quickly. Then I go to work. I can't be late!", q:"¿Qué puede hacer rápido?", options:["Cook breakfast","Drive","Swim","Study"], answer:"Cook breakfast"},
+          {type:"freetalk", q:"Cuéntame tu rutina diaria, desde que te levantas hasta que te acuestas. No te preocupes por decirlo perfecto, solo habla.", prompts:["I wake up","I usually","then","I can"]}
         ]
       }
     ]
@@ -753,7 +783,8 @@ const CURRICULUM = [
           {type:"mcq", q:"Superlativo irregular de 'bad':", options:["the worst","badder","more bad","the baddest"], answer:"the worst"},
           {type:"translate", q:"Traduce: 'Mi carro es más rápido que el tuyo'", answer:"my car is faster than yours", accepted:["my car's faster than yours"]},
           {type:"fillblank", q:"This is ___ restaurant in the city. (superlativo de good)", options:["the best","the goodest","more good","the better"], answer:"the best"},
-          {type:"reading", passage:"This restaurant is more expensive than the other one, but the food is better. I think it's the best restaurant in the city.", q:"¿Cómo es la comida?", options:["Better","Worse","The same","Cheaper"], answer:"Better"}
+          {type:"reading", passage:"This restaurant is more expensive than the other one, but the food is better. I think it's the best restaurant in the city.", q:"¿Cómo es la comida?", options:["Better","Worse","The same","Cheaper"], answer:"Better"},
+          {type:"freewrite", q:"Compara dos lugares que conozcas (restaurantes, ciudades, universidades) usando comparativos y superlativos.", prompts:["more...than","better than","the best","the most"]}
         ]
       },
       {
@@ -793,7 +824,8 @@ const CURRICULUM = [
           {type:"fillblank", q:"I am ___ (go) to travel next year.", options:["going","go","went","goes"], answer:"going", explain:"'Going to' siempre lleva 'going', sin importar el sujeto — cambia solo el 'to be' antes."},
           {type:"translate", q:"Traduce: 'Voy a estudiar esta noche'", answer:"i am going to study tonight", accepted:["i'm going to study tonight"]},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"I am going to travel next year"},
-          {type:"reading", passage:"The keys are on the table, next to the phone. Please close the door and don't forget your bag. I am going to wait outside.", q:"¿Dónde están las llaves?", options:["On the table","Under the table","In the bag","Next to the door"], answer:"On the table"}
+          {type:"reading", passage:"The keys are on the table, next to the phone. Please close the door and don't forget your bag. I am going to wait outside.", q:"¿Dónde están las llaves?", options:["On the table","Under the table","In the bag","Next to the door"], answer:"On the table"},
+          {type:"freetalk", q:"Habla sobre qué vas a hacer este fin de semana y da instrucciones de cómo llegar a tu casa desde algún lugar conocido.", prompts:["I'm going to","this weekend","turn left / right","next to"]}
         ]
       }
     ]
@@ -842,7 +874,8 @@ const CURRICULUM = [
           {type:"write", q:"Escribe una pregunta con 'have you ever' preguntando si alguna vez ha visitado Cusco.", answer:"have you ever visited cusco", explain:"'Have you ever' + participio pasado (visited) — pregunta por experiencias de vida, sin tiempo específico."},
           {type:"write", q:"Responde de forma corta y negativa a: 'Have you ever tried sushi?'", answer:"no i haven't", accepted:["no i have not"], explain:"Respuesta corta negativa: No, + sujeto + haven't (have not)."},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"No, I haven't. But I want to."},
-          {type:"reading", passage:"Have you ever eaten Peruvian food? My friend from Canada has never tried ceviche. She has been to Lima twice, but she always eats at hotels.", q:"¿Qué nunca ha probado la amiga?", options:["Ceviche","Rice","Chicken","Bread"], answer:"Ceviche"}
+          {type:"reading", passage:"Have you ever eaten Peruvian food? My friend from Canada has never tried ceviche. She has been to Lima twice, but she always eats at hotels.", q:"¿Qué nunca ha probado la amiga?", options:["Ceviche","Rice","Chicken","Bread"], answer:"Ceviche"},
+          {type:"freewrite", q:"Escribe sobre 2-3 experiencias de tu vida usando el Presente Perfecto (have you ever... / I have never...).", prompts:["I have never","I have visited","have you ever","she has been"]}
         ]
       },
       {
@@ -884,7 +917,8 @@ const CURRICULUM = [
           {type:"translate", q:"Traduce: 'No tienes que venir si estás ocupado'", answer:"you don't have to come if you're busy", accepted:["you don't have to come if you are busy"]},
           {type:"match", pairs:[["have to","obligación"],["should","consejo"],["don't have to","opcional"],["can","habilidad"]]},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"I have to set clear goals this year."},
-          {type:"reading", passage:"I have to finish my project by Friday. I don't have to work on Saturday, so I should relax. My goal is to learn English this year.", q:"¿Qué tiene que hacer el viernes?", options:["Finish the project","Work","Relax","Study"], answer:"Finish the project"}
+          {type:"reading", passage:"I have to finish my project by Friday. I don't have to work on Saturday, so I should relax. My goal is to learn English this year.", q:"¿Qué tiene que hacer el viernes?", options:["Finish the project","Work","Relax","Study"], answer:"Finish the project"},
+          {type:"freetalk", q:"Habla sobre tus obligaciones de esta semana y una meta que tengas para este año.", prompts:["I have to","I don't have to","my goal is","I should"]}
         ]
       }
     ]
@@ -931,7 +965,8 @@ const CURRICULUM = [
           {type:"translate", q:"Traduce: 'Antes no me gustaba el café'", answer:"i didn't use to like coffee", accepted:["i did not use to like coffee","i never used to like coffee"]},
           {type:"mcq", q:"Después de 'used to' el verbo va en forma:", options:["Base","-ing","-ed","Participio"], answer:"Base"},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"I used to live in a small town."},
-          {type:"reading", passage:"When I was a child, I used to live in a small town. I used to play outside every day. I didn't use to like vegetables, but now I love them.", q:"¿Qué no le gustaba de niño?", options:["Vegetables","Playing outside","School","Sports"], answer:"Vegetables"}
+          {type:"reading", passage:"When I was a child, I used to live in a small town. I used to play outside every day. I didn't use to like vegetables, but now I love them.", q:"¿Qué no le gustaba de niño?", options:["Vegetables","Playing outside","School","Sports"], answer:"Vegetables"},
+          {type:"freewrite", q:"Escribe sobre cómo era tu vida de niño/a, usando 'used to' para hábitos que ya no tienes.", prompts:["I used to","I didn't use to","when I was a child","but now"]}
         ]
       },
       {
@@ -952,7 +987,8 @@ const CURRICULUM = [
           {type:"mcq", q:"'Reliable' significa:", options:["Confiable","Terco","Tímido","Extrovertido"], answer:"Confiable"},
           {type:"translate", q:"Traduce: 'El hombre que llamó es mi jefe'", answer:"the man who called is my boss", accepted:["the man that called is my boss"]},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"She's a person that I trust."},
-          {type:"reading", passage:"My best friend is a person who is very honest and reliable. She's the kind of friend that always tells the truth, even when it's difficult. I trust her completely.", q:"¿Cómo es la mejor amiga?", options:["Honest and reliable","Shy and stubborn","Outgoing and dishonest","Quiet and unreliable"], answer:"Honest and reliable"}
+          {type:"reading", passage:"My best friend is a person who is very honest and reliable. She's the kind of friend that always tells the truth, even when it's difficult. I trust her completely.", q:"¿Cómo es la mejor amiga?", options:["Honest and reliable","Shy and stubborn","Outgoing and dishonest","Quiet and unreliable"], answer:"Honest and reliable"},
+          {type:"freetalk", q:"Describe a alguien que admiras, usando cláusulas relativas (who/which/that) para explicar por qué lo admiras.", prompts:["who is","that always","the kind of person","because"]}
         ]
       }
     ]
@@ -999,7 +1035,8 @@ const CURRICULUM = [
           {type:"mcq", q:"Después de must/might/can't el verbo va en forma:", options:["Base","-ing","-ed","Infinitivo con to"], answer:"Base"},
           {type:"translate", q:"Traduce: 'Tal vez llueva mañana'", answer:"it might rain tomorrow", accepted:["it may rain tomorrow"]},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"She must be tired, she worked all day."},
-          {type:"reading", passage:"The lights are off and the car is gone. They can't be home. Maybe they're at work, or they might be traveling. Actually, they must be visiting their parents — they mentioned it last week.", q:"¿Por qué deben estar visitando a sus padres?", options:["Lo mencionaron la semana pasada","Sus carros están ahí","Las luces están prendidas","Nadie sabe"], answer:"Lo mencionaron la semana pasada"}
+          {type:"reading", passage:"The lights are off and the car is gone. They can't be home. Maybe they're at work, or they might be traveling. Actually, they must be visiting their parents — they mentioned it last week.", q:"¿Por qué deben estar visitando a sus padres?", options:["Lo mencionaron la semana pasada","Sus carros están ahí","Las luces están prendidas","Nadie sabe"], answer:"Lo mencionaron la semana pasada"},
+          {type:"freewrite", q:"Especula sobre algo que no sabes con certeza (dónde está alguien, qué pasó en una situación), usando might/must/can't.", prompts:["might be","must be","can't be","maybe"]}
         ]
       },
       {
@@ -1022,7 +1059,8 @@ const CURRICULUM = [
           {type:"write", q:"Usa la voz pasiva para escribir: 'El español se habla en muchos países'.", answer:"spanish is spoken in many countries", explain:"Presente pasivo: is + participio (spoken) — no importa quién lo hace."},
           {type:"mcq", q:"'They built the house' en voz pasiva es:", options:["The house was built (by them)","The house builds them","The house is building","They were built by the house"], answer:"The house was built (by them)"},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"The news was reported by CNN."},
-          {type:"reading", passage:"This newspaper is read by millions of people every day. It was founded in 1920. Many important stories have been published here over the years.", q:"¿Cuándo fue fundado el periódico?", options:["1920","2020","1990","1950"], answer:"1920"}
+          {type:"reading", passage:"This newspaper is read by millions of people every day. It was founded in 1920. Many important stories have been published here over the years.", q:"¿Cuándo fue fundado el periódico?", options:["1920","2020","1990","1950"], answer:"1920"},
+          {type:"freetalk", q:"Habla sobre algo que se hace (o se hizo) en tu trabajo o universidad, usando voz pasiva.", prompts:["is done","was made","is used","were created"]}
         ]
       }
     ]
@@ -1071,7 +1109,8 @@ const CURRICULUM = [
           {type:"write", q:"Usa el Segundo Condicional para escribir: 'Si yo tuviera un carro, viajaría todos los fines de semana'.", answer:"if i had a car, i would travel every weekend", accepted:["if i had a car, i'd travel every weekend"], explain:"If + Pasado Simple (had), would + verbo base (travel) — habla de algo hipotético, no real."},
           {type:"mcq", q:"Diferencia clave entre 1er y 2do condicional:", options:["1ro es probable, 2do es hipotético/poco probable","Son exactamente iguales","1ro es del pasado","2do es más formal solamente"], answer:"1ro es probable, 2do es hipotético/poco probable"},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"If I were you, I would take that job."},
-          {type:"reading", passage:"If I had more time, I would learn a new language. If I were rich, I would travel around the world. But for now, these are just dreams, not real plans.", q:"¿Qué haría si tuviera más tiempo?", options:["Aprender un nuevo idioma","Viajar por el mundo","Comprar una casa","Cambiar de trabajo"], answer:"Aprender un nuevo idioma"}
+          {type:"reading", passage:"If I had more time, I would learn a new language. If I were rich, I would travel around the world. But for now, these are just dreams, not real plans.", q:"¿Qué haría si tuviera más tiempo?", options:["Aprender un nuevo idioma","Viajar por el mundo","Comprar una casa","Cambiar de trabajo"], answer:"Aprender un nuevo idioma"},
+          {type:"freewrite", q:"Escribe 2-3 situaciones hipotéticas sobre tu vida usando el Segundo Condicional (if + pasado, would...).", prompts:["if i had","if i were","i would","but for now"]}
         ]
       },
       {
@@ -1115,7 +1154,8 @@ const CURRICULUM = [
           {type:"write", q:"Convierte a estilo indirecto: \"I will finish the report tomorrow,\" he said.", answer:"he said that he would finish the report tomorrow", accepted:["he said he would finish the report tomorrow","he said that he would finish the report the next day"], explain:"'Will' retrocede a 'would' (backshift); el resto de la oración se mantiene."},
           {type:"write", q:"Convierte a estilo indirecto: \"I work here,\" she said.", answer:"she said that she worked there", accepted:["she said she worked there","she said that she worked here"], explain:"Presente Simple (work) retrocede a Pasado Simple (worked); 'here' cambia a 'there' porque ya no estás en el mismo lugar del habla."},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"She said that she was tired."},
-          {type:"reading", passage:"My colleague said she was busy yesterday. She told me she would finish the report by Friday. She also said that she needed more time for the project.", q:"¿Para cuándo dijo que terminaría el reporte?", options:["Friday","Monday","Today","Next week"], answer:"Friday"}
+          {type:"reading", passage:"My colleague said she was busy yesterday. She told me she would finish the report by Friday. She also said that she needed more time for the project.", q:"¿Para cuándo dijo que terminaría el reporte?", options:["Friday","Monday","Today","Next week"], answer:"Friday"},
+          {type:"freetalk", q:"Cuenta algo que alguien te dijo recientemente, usando estilo indirecto (reported speech).", prompts:["she said that","he told me","she said she would","he said he needed"]}
         ]
       }
     ]
@@ -1162,7 +1202,8 @@ const CURRICULUM = [
           {type:"translate", q:"Traduce: 'Si ella hubiera sabido, habría llamado'", answer:"if she had known, she would have called", accepted:["if she'd known, she would have called","if she had known, she'd have called"]},
           {type:"mcq", q:"El Tercer Condicional expresa muchas veces:", options:["Arrepentimiento por algo que no pasó","Certeza total","Una orden","Un hábito"], answer:"Arrepentimiento por algo que no pasó"},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"If I had studied more, I would have passed the exam."},
-          {type:"reading", passage:"If I had known about the traffic, I would have left earlier. If I had left earlier, I wouldn't have missed the meeting. Now I regret not checking the news.", q:"¿Qué se habría evitado si hubiera salido más temprano?", options:["Perder la reunión","Llegar temprano","Estudiar más","Llamar a alguien"], answer:"Perder la reunión"}
+          {type:"reading", passage:"If I had known about the traffic, I would have left earlier. If I had left earlier, I wouldn't have missed the meeting. Now I regret not checking the news.", q:"¿Qué se habría evitado si hubiera salido más temprano?", options:["Perder la reunión","Llegar temprano","Estudiar más","Llamar a alguien"], answer:"Perder la reunión"},
+          {type:"freewrite", q:"Escribe sobre algo que habrías hecho diferente en el pasado, usando el Tercer Condicional (if + had + participio, would have + participio).", prompts:["if i had known","i would have","i wouldn't have","i regret"]}
         ]
       },
       {
@@ -1204,7 +1245,8 @@ const CURRICULUM = [
           {type:"mcq", q:"'Despite it was raining' es:", options:["Incorrecto — 'despite' no lleva sujeto+verbo","Correcto","Un ejemplo de 'however'","Pasado perfecto"], answer:"Incorrecto — 'despite' no lleva sujeto+verbo", explain:"'Despite' necesita sustantivo o gerundio: 'Despite the rain' o 'Despite raining', nunca 'Despite it was raining'."},
           {type:"translate", q:"Traduce: 'A pesar de estar cansada, terminó el proyecto'", answer:"in spite of being tired, she finished the project", accepted:["despite being tired, she finished the project"]},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"Although it was raining, we went out."},
-          {type:"reading", passage:"Despite the challenges of climate change, scientists have made important discoveries. Although the problem is complex, however, many solutions are being developed around the world.", q:"¿Qué han hecho los científicos a pesar de los retos?", options:["Descubrimientos importantes","Nada","Empeorar el problema","Ignorarlo"], answer:"Descubrimientos importantes"}
+          {type:"reading", passage:"Despite the challenges of climate change, scientists have made important discoveries. Although the problem is complex, however, many solutions are being developed around the world.", q:"¿Qué han hecho los científicos a pesar de los retos?", options:["Descubrimientos importantes","Nada","Empeorar el problema","Ignorarlo"], answer:"Descubrimientos importantes"},
+          {type:"freetalk", q:"Compara dos opciones (dos trabajos, dos ciudades, dos universidades) usando conectores de contraste como although/however/despite.", prompts:["although","however","despite","on the other hand"]}
         ]
       }
     ]
@@ -1251,7 +1293,8 @@ const CURRICULUM = [
           {type:"translate", q:"Traduce: 'Si yo fuera más organizado, habría terminado el reporte a tiempo'", answer:"if i were more organized, i would have finished the report on time", accepted:["if i were more organized, i'd have finished the report on time"]},
           {type:"mcq", q:"'Would have + participio' se usa cuando el resultado está en:", options:["El pasado","El presente","El futuro","Ninguno"], answer:"El pasado"},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"If I had studied medicine, I would be a doctor now."},
-          {type:"reading", passage:"If I hadn't taken that internship, I wouldn't have the skills I have today. If I were braver back then, I would have negotiated a better salary from the start.", q:"¿Qué habría pasado si hubiera sido más valiente antes?", options:["Habría negociado un mejor salario desde el inicio","No habría aceptado el trabajo","Habría estudiado otra carrera","Nada habría cambiado"], answer:"Habría negociado un mejor salario desde el inicio"}
+          {type:"reading", passage:"If I hadn't taken that internship, I wouldn't have the skills I have today. If I were braver back then, I would have negotiated a better salary from the start.", q:"¿Qué habría pasado si hubiera sido más valiente antes?", options:["Habría negociado un mejor salario desde el inicio","No habría aceptado el trabajo","Habría estudiado otra carrera","Nada habría cambiado"], answer:"Habría negociado un mejor salario desde el inicio"},
+          {type:"freewrite", q:"Escribe sobre una decisión del pasado que sigue afectando tu presente, usando un condicional mixto.", prompts:["if i hadn't","i wouldn't have","if i were","i would be"]}
         ]
       },
       {
@@ -1293,7 +1336,8 @@ const CURRICULUM = [
           {type:"translate", q:"Traduce: 'El mercado cambió rápidamente; por lo tanto, adaptamos nuestra estrategia'", answer:"the market changed rapidly; therefore, we adapted our strategy", accepted:["the market changed rapidly, therefore, we adapted our strategy","the market changed rapidly therefore we adapted our strategy"]},
           {type:"mcq", q:"'Therefore' se usa para:", options:["Introducir una consecuencia lógica","Contrastar dos ideas","Dar un ejemplo","Hacer una pregunta"], answer:"Introducir una consecuencia lógica"},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"Due to the delay, the launch was postponed."},
-          {type:"reading", passage:"Due to rising costs, the company reduced its workforce. As a result, productivity dropped in some departments. Since the situation was urgent, management held an emergency meeting.", q:"¿Qué pasó como resultado de la reducción de personal?", options:["La productividad bajó en algunos departamentos","Las ventas subieron","No hubo cambios","Se contrató más personal"], answer:"La productividad bajó en algunos departamentos"}
+          {type:"reading", passage:"Due to rising costs, the company reduced its workforce. As a result, productivity dropped in some departments. Since the situation was urgent, management held an emergency meeting.", q:"¿Qué pasó como resultado de la reducción de personal?", options:["La productividad bajó en algunos departamentos","Las ventas subieron","No hubo cambios","Se contrató más personal"], answer:"La productividad bajó en algunos departamentos"},
+          {type:"freetalk", q:"Explica por qué tomaste una decisión importante recientemente, usando conectores de causa y efecto.", prompts:["due to","as a result","therefore","since"]}
         ]
       }
     ]
@@ -1361,7 +1405,8 @@ const CURRICULUM = [
           {type:"translate", q:"Traduce: 'Esto está respaldado por estudios recientes de varias universidades'", answer:"this is supported by recent studies from several universities"},
           {type:"mcq", q:"'Counterargument' significa:", options:["Contraargumento","Argumento principal","Conclusión","Ejemplo"], answer:"Contraargumento"},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"Granted, the initial cost is high, but the long-term savings are significant."},
-          {type:"reading", passage:"From my point of view, remote work is here to stay. Granted, some employees miss office interaction, but most report better work-life balance. This is supported by a recent global survey of over 10,000 workers.", q:"¿Qué respalda el argumento sobre el trabajo remoto?", options:["Una encuesta global reciente","Una opinión sin evidencia","Un rumor","Nada"], answer:"Una encuesta global reciente"}
+          {type:"reading", passage:"From my point of view, remote work is here to stay. Granted, some employees miss office interaction, but most report better work-life balance. This is supported by a recent global survey of over 10,000 workers.", q:"¿Qué respalda el argumento sobre el trabajo remoto?", options:["Una encuesta global reciente","Una opinión sin evidencia","Un rumor","Nada"], answer:"Una encuesta global reciente"},
+          {type:"freewrite", q:"Escribe un breve argumento sobre un tema que te importe: presenta tu postura, cede un punto del lado contrario, y refuerza tu argumento con evidencia.", prompts:["from my point of view","granted","however","this is supported by"]}
         ]
       },
       {
@@ -1382,7 +1427,8 @@ const CURRICULUM = [
           {type:"translate", q:"Traduce: 'Demos el primer paso hoy'", answer:"let's take the first step today", accepted:["let us take the first step today"]},
           {type:"mcq", q:"'Compelling' significa:", options:["Convincente/persuasivo","Aburrido","Confuso","Formal"], answer:"Convincente/persuasivo"},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"Isn't it time we changed our approach?"},
-          {type:"reading", passage:"Isn't it time we changed our approach to sustainability? We must act. We must act now. This is undoubtedly the biggest challenge of our generation. Let's take the first step today.", q:"¿Cómo describe el orador el desafío de la sostenibilidad?", options:["El más grande de nuestra generación","Uno menor","Algo del pasado","Algo imposible"], answer:"El más grande de nuestra generación"}
+          {type:"reading", passage:"Isn't it time we changed our approach to sustainability? We must act. We must act now. This is undoubtedly the biggest challenge of our generation. Let's take the first step today.", q:"¿Cómo describe el orador el desafío de la sostenibilidad?", options:["El más grande de nuestra generación","Uno menor","Algo del pasado","Algo imposible"], answer:"El más grande de nuestra generación"},
+          {type:"freetalk", q:"Da un breve discurso persuasivo sobre algo que te importa. Intenta usar al menos una pregunta retórica.", prompts:["isn't it time","we must","undoubtedly","let's"]}
         ]
       }
     ]
@@ -1408,7 +1454,8 @@ const CURRICULUM = [
           {type:"translate", q:"Traduce: 'Esto está respaldado por una encuesta de 2023'", answer:"this is supported by a 2023 survey"},
           {type:"mcq", q:"Un 'outline' es:", options:["Un esquema o bosquejo antes de escribir","El párrafo final","La tesis","Una cita textual"], answer:"Un esquema o bosquejo antes de escribir"},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"In conclusion, remote work is likely to shape the future of employment."},
-          {type:"reading", passage:"Remote work has become the most significant shift in modern employment. One major advantage is increased flexibility, supported by a 2023 survey. However, some employees report isolation. In conclusion, while challenges remain, remote work will likely continue growing.", q:"¿Cuál es la tesis principal del texto?", options:["El trabajo remoto es el cambio más significativo del empleo moderno","Todos los empleados están aislados","El trabajo remoto va a desaparecer","La encuesta no es confiable"], answer:"El trabajo remoto es el cambio más significativo del empleo moderno"}
+          {type:"reading", passage:"Remote work has become the most significant shift in modern employment. One major advantage is increased flexibility, supported by a 2023 survey. However, some employees report isolation. In conclusion, while challenges remain, remote work will likely continue growing.", q:"¿Cuál es la tesis principal del texto?", options:["El trabajo remoto es el cambio más significativo del empleo moderno","Todos los empleados están aislados","El trabajo remoto va a desaparecer","La encuesta no es confiable"], answer:"El trabajo remoto es el cambio más significativo del empleo moderno"},
+          {type:"freewrite", q:"Escribe un mini-ensayo de 3-4 oraciones: una thesis statement, una topic sentence con evidencia, y una conclusión que reformule (no repita) la tesis.", prompts:["thesis","one major advantage","however","in conclusion"]}
         ]
       },
       {
@@ -1471,7 +1518,8 @@ const CURRICULUM = [
           {type:"translate", q:"Traduce: 'Muchas organizaciones enfrentan este desafío. Tales problemas requieren soluciones a largo plazo'", answer:"many organizations face this challenge. such issues require long-term solutions"},
           {type:"mcq", q:"'Redundancy' significa:", options:["Redundancia/repetición innecesaria","Una conclusión","Un ejemplo claro","Una pregunta retórica"], answer:"Redundancia/repetición innecesaria"},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"Such initiatives require careful planning."},
-          {type:"reading", passage:"The organization launched a new training program. This initiative improved employee performance significantly. Such results encouraged the firm to expand the program company-wide.", q:"¿Qué generó 'such results' en el texto?", options:["Que la firma expandiera el programa a toda la empresa","Que se cancelara el programa","Ninguna acción","Una queja formal"], answer:"Que la firma expandiera el programa a toda la empresa"}
+          {type:"reading", passage:"The organization launched a new training program. This initiative improved employee performance significantly. Such results encouraged the firm to expand the program company-wide.", q:"¿Qué generó 'such results' en el texto?", options:["Que la firma expandiera el programa a toda la empresa","Que se cancelara el programa","Ninguna acción","Una queja formal"], answer:"Que la firma expandiera el programa a toda la empresa"},
+          {type:"freetalk", q:"Describe un proyecto de trabajo o estudio actual, evitando repetir las mismas palabras — usa 'this/such' y sinónimos.", prompts:["this initiative","such results","the project","this decision"]}
         ]
       }
     ]
@@ -1497,7 +1545,8 @@ const CURRICULUM = [
           {type:"translate", q:"Traduce: 'Ojalá no hubiera perdido la fecha límite'", answer:"if only i hadn't missed the deadline", accepted:["if only i had not missed the deadline"]},
           {type:"mcq", q:"Con 'to be' en deseos sobre el presente, se usa:", options:["were (para todas las personas)","was solo para 'I'","is siempre","be sin conjugar"], answer:"were (para todas las personas)"},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"I wish I had studied harder."},
-          {type:"reading", passage:"I wish I knew more about finance. If only I had taken that course last year, I would understand the report better now. I regret not asking for help sooner.", q:"¿Qué desea la persona que hubiera hecho el año pasado?", options:["Haber tomado ese curso","Haber viajado","Haber cambiado de trabajo","Haber dormido más"], answer:"Haber tomado ese curso"}
+          {type:"reading", passage:"I wish I knew more about finance. If only I had taken that course last year, I would understand the report better now. I regret not asking for help sooner.", q:"¿Qué desea la persona que hubiera hecho el año pasado?", options:["Haber tomado ese curso","Haber viajado","Haber cambiado de trabajo","Haber dormido más"], answer:"Haber tomado ese curso"},
+          {type:"freewrite", q:"Escribe sobre algo que desearías que fuera diferente ahora, y algo que desearías haber hecho distinto en el pasado, usando wish/if only.", prompts:["i wish i","if only i had","i wish i knew","i regret"]}
         ]
       },
       {
@@ -1560,7 +1609,8 @@ const CURRICULUM = [
           {type:"translate", q:"Traduce: 'Habiendo revisado los datos, el equipo cambió su estrategia'", answer:"having reviewed the data, the team changed their strategy"},
           {type:"mcq", q:"'Participle clause' significa:", options:["Cláusula participial (reducida con participio)","Una cláusula relativa completa","Una pregunta retórica","Un tipo de subjuntivo"], answer:"Cláusula participial (reducida con participio)"},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"Having finished the report, she went home."},
-          {type:"reading", passage:"Having reviewed the quarterly data, the manager called an urgent meeting. Being unaware of the full context, most employees felt confused at first. The team standing in the conference room slowly understood the situation.", q:"¿Por qué llamó el gerente a una reunión urgente?", options:["Porque revisó los datos trimestrales","Porque estaba de vacaciones","Porque nadie llegó a tiempo","Sin razón particular"], answer:"Porque revisó los datos trimestrales"}
+          {type:"reading", passage:"Having reviewed the quarterly data, the manager called an urgent meeting. Being unaware of the full context, most employees felt confused at first. The team standing in the conference room slowly understood the situation.", q:"¿Por qué llamó el gerente a una reunión urgente?", options:["Porque revisó los datos trimestrales","Porque estaba de vacaciones","Porque nadie llegó a tiempo","Sin razón particular"], answer:"Porque revisó los datos trimestrales"},
+          {type:"freetalk", q:"Cuenta cómo fue tu semana, intentando usar al menos una participial clause (Having..., Being...).", prompts:["having finished","being new to","having reviewed","being unaware"]}
         ]
       }
     ]
@@ -1607,7 +1657,8 @@ const CURRICULUM = [
           {type:"mcq", q:"Si no reconoces 'gonna' o 'wanna' al escuchar una película, significa que:", options:["No reconociste la reducción, no que no sepas inglés","Tu nivel de inglés es muy bajo","Esas palabras no existen","La película tiene errores"], answer:"No reconociste la reducción, no que no sepas inglés"},
           {type:"speaking", q:"Di esta frase en voz alta, de forma natural:", target:"What do you want to do this weekend?"},
           {type:"speaking", q:"Di esta frase en voz alta, de forma natural:", target:"It must be true."},
-          {type:"reading", passage:"In casual conversation, native speakers often drop sounds. 'Going to' becomes 'gonna', and 'want to' becomes 'wanna'. However, these reductions should never appear in formal writing, such as business reports or academic essays.", q:"¿Dónde NO se deben usar reducciones como 'gonna' o 'wanna'?", options:["En escritura formal, como reportes de negocios o ensayos académicos","En conversación casual","En películas","En canciones"], answer:"En escritura formal, como reportes de negocios o ensayos académicos"}
+          {type:"reading", passage:"In casual conversation, native speakers often drop sounds. 'Going to' becomes 'gonna', and 'want to' becomes 'wanna'. However, these reductions should never appear in formal writing, such as business reports or academic essays.", q:"¿Dónde NO se deben usar reducciones como 'gonna' o 'wanna'?", options:["En escritura formal, como reportes de negocios o ensayos académicos","En conversación casual","En películas","En canciones"], answer:"En escritura formal, como reportes de negocios o ensayos académicos"},
+          {type:"freewrite", q:"Escribe un correo breve y formal a un compañero de trabajo pidiendo información sobre un proyecto — cuidando que el registro sea formal, sin reducciones informales.", prompts:["i am writing to","could you please","i would appreciate","best regards"]}
         ]
       },
       {
@@ -1649,7 +1700,8 @@ const CURRICULUM = [
           {type:"mcq", q:"El español, a diferencia del inglés, es un idioma:", options:["Más parejo/'syllable-timed'","También 'stress-timed' igual que el inglés","Sin ritmo alguno","Con acento solo en la última sílaba siempre"], answer:"Más parejo/'syllable-timed'"},
           {type:"translate", q:"Traduce: 'Van a reunirse con el cliente al mediodía'", answer:"they're meeting the client at noon", accepted:["they are meeting the client at noon"]},
           {type:"speaking", q:"Di esta frase marcando el acento en WORKING y PROJECT:", target:"He's working on a new project."},
-          {type:"reading", passage:"English rhythm depends on stress-timing: content words like nouns and verbs carry the main stress, while function words like articles and prepositions are reduced. This is very different from Spanish rhythm, which is more even between syllables.", q:"¿Qué palabras llevan el acento principal en inglés?", options:["Sustantivos y verbos (palabras de contenido)","Artículos y preposiciones","Solo pronombres","Ninguna palabra lleva acento"], answer:"Sustantivos y verbos (palabras de contenido)"}
+          {type:"reading", passage:"English rhythm depends on stress-timing: content words like nouns and verbs carry the main stress, while function words like articles and prepositions are reduced. This is very different from Spanish rhythm, which is more even between syllables.", q:"¿Qué palabras llevan el acento principal en inglés?", options:["Sustantivos y verbos (palabras de contenido)","Artículos y preposiciones","Solo pronombres","Ninguna palabra lleva acento"], answer:"Sustantivos y verbos (palabras de contenido)"},
+          {type:"freetalk", q:"Habla sobre tus planes para el próximo mes. Presta atención a marcar con más fuerza las palabras de contenido (sustantivos, verbos) y decir rápido las de función.", prompts:["I'm planning to","next month","I want to","hopefully"]}
         ]
       }
     ]
@@ -1696,7 +1748,8 @@ const CURRICULUM = [
           {type:"translate", q:"Traduce: 'No podemos hacer las cosas mal en temas de seguridad'", answer:"we can't cut corners on safety", accepted:["we cannot cut corners on safety","we can not cut corners on safety"]},
           {type:"mcq", q:"'Hit the ground running' tiene connotación:", options:["Positiva (competencia y buena adaptación)","Negativa siempre","Depende del contexto, sin significado fijo","Solo se usa en deportes"], answer:"Positiva (competencia y buena adaptación)"},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"This technology is a real game changer for our industry."},
-          {type:"reading", passage:"The team is under the gun to launch the product by next month. Despite the pressure, management insists they can't cut corners on quality. Two more features are still in the pipeline, and everyone hopes this launch will be a real game changer.", q:"¿Qué insiste la gerencia que no se debe hacer?", options:["Sacrificar la calidad para ir más rápido","Lanzar el producto","Contratar más personal","Cancelar el lanzamiento"], answer:"Sacrificar la calidad para ir más rápido"}
+          {type:"reading", passage:"The team is under the gun to launch the product by next month. Despite the pressure, management insists they can't cut corners on quality. Two more features are still in the pipeline, and everyone hopes this launch will be a real game changer.", q:"¿Qué insiste la gerencia que no se debe hacer?", options:["Sacrificar la calidad para ir más rápido","Lanzar el producto","Contratar más personal","Cancelar el lanzamiento"], answer:"Sacrificar la calidad para ir más rápido"},
+          {type:"freewrite", q:"Describe un proyecto real o imaginario bajo presión de tiempo, usando al menos 3 idioms de negocios (under the gun, cut corners, in the pipeline, game changer).", prompts:["under the gun","cut corners","in the pipeline","game changer"]}
         ]
       },
       {
@@ -1738,7 +1791,8 @@ const CURRICULUM = [
           {type:"translate", q:"Traduce: 'Después de una larga discusión, el equipo llegó a un consenso'", answer:"after a long discussion, the team reached a consensus"},
           {type:"mcq", q:"'Address an issue' suena más profesional que:", options:["'Solve a problem' en muchos contextos formales","'Make a decision'","'Reach a consensus'","'Raise a concern'"], answer:"'Solve a problem' en muchos contextos formales"},
           {type:"speaking", q:"Di esta frase en voz alta:", target:"We need to make a decision by Friday."},
-          {type:"reading", passage:"During the meeting, one employee raised a concern about the budget. The team agreed to take into account all perspectives before making a decision. After further discussion, they addressed the issue directly and reached a consensus by the end of the day.", q:"¿Qué logró el equipo al final del día?", options:["Llegar a un consenso","Cancelar el proyecto","Ignorar la preocupación","Renunciar"], answer:"Llegar a un consenso"}
+          {type:"reading", passage:"During the meeting, one employee raised a concern about the budget. The team agreed to take into account all perspectives before making a decision. After further discussion, they addressed the issue directly and reached a consensus by the end of the day.", q:"¿Qué logró el equipo al final del día?", options:["Llegar a un consenso","Cancelar el proyecto","Ignorar la preocupación","Renunciar"], answer:"Llegar a un consenso"},
+          {type:"freetalk", q:"Simula que estás en una reunión de trabajo: da tu opinión sobre una decisión pendiente, usando collocations profesionales (make a decision, take into account, raise a concern, reach a consensus).", prompts:["make a decision","take into account","raise a concern","reach a consensus"]}
         ]
       }
     ]
@@ -2013,7 +2067,7 @@ function renderExercise(){
   delete cbtn.dataset.stage;
 
   let html = '';
-  const kicker = {mcq:'Selecciona la respuesta', translate:'Traduce', listen:'Escucha y elige', fillblank:'Completa el espacio', match:'Empareja', reading:'Lectura del día', speaking:'Habla en voz alta', write:'Construye tu respuesta'}[ex.type];
+  const kicker = {mcq:'Selecciona la respuesta', translate:'Traduce', listen:'Escucha y elige', fillblank:'Completa el espacio', match:'Empareja', reading:'Lectura del día', speaking:'Habla en voz alta', write:'Construye tu respuesta', freetalk:'Habla libremente — sin guion', freewrite:'Escribe libremente — con revisión gramatical'}[ex.type];
   html += `<div class="q-kicker">${kicker}</div>`;
 
   if(ex.type==='reading'){
@@ -2050,6 +2104,21 @@ function renderExercise(){
     html += `<button class="q-audio-btn" onclick="speak('${ex.target.replace(/'/g,"\\'")}')">🔊 Escuchar pronunciación</button><br>`;
     html += `<button class="mic-btn" id="mic-btn" onclick="startSpeaking('${ex.target.replace(/'/g,"\\'")}')">🎤 Grabar mi voz</button>`;
     html += `<div class="speech-result" id="speech-result"></div>`;
+  } else if(ex.type==='freetalk'){
+    if(ex.prompts && ex.prompts.length){
+      html += `<div class="freetalk-hint">💡 Ideas que puedes usar (no obligatorias):</div>`;
+      html += `<div class="freetalk-prompts">${ex.prompts.map(p=>`<span class="chip">${p}</span>`).join('')}</div>`;
+    }
+    html += `<button class="mic-btn" id="mic-btn" onclick="startFreeSpeaking()">🎤 Grabar mi respuesta libre</button>`;
+    html += `<div class="speech-result" id="speech-result"></div>`;
+  } else if(ex.type==='freewrite'){
+    if(ex.prompts && ex.prompts.length){
+      html += `<div class="freetalk-hint">💡 Ideas que puedes usar (no obligatorias):</div>`;
+      html += `<div class="freetalk-prompts">${ex.prompts.map(p=>`<span class="chip">${p}</span>`).join('')}</div>`;
+    }
+    html += `<textarea class="freewrite-textarea" id="freewrite-input" placeholder="Escribe libremente en inglés, sin traducir palabra por palabra..." oninput="handleFreewriteInput()"></textarea>`;
+    html += `<button class="grammar-btn" id="grammar-btn" onclick="checkGrammar()">🔍 Revisar gramática (gratis, vía LanguageTool)</button>`;
+    html += `<div class="grammar-result" id="grammar-result"></div>`;
   }
 
   wrap.innerHTML = html;
@@ -2216,6 +2285,134 @@ function startSpeaking(target){
   recognition.start();
 }
 
+let freeRecognition = null;
+
+function startFreeSpeaking(){
+  const resultBox = document.getElementById('speech-result');
+  const micBtn = document.getElementById('mic-btn');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    resultBox.textContent = 'Tu navegador no soporta reconocimiento de voz. Prueba desde Chrome (Android o PC).';
+    resultBox.classList.add('show');
+    return;
+  }
+  const isSecure = window.isSecureContext === true;
+  if(!isSecure){
+    resultBox.textContent = '🔒 El micrófono no funciona abriendo el archivo directamente (file://) ni por http:// normal — los navegadores lo bloquean por seguridad. Sube la app a un hosting https:// (Vercel, GitHub Pages) o ábrela desde localhost. Mientras tanto puedes saltar este ejercicio con Continuar.';
+    resultBox.classList.add('show');
+    document.getElementById('continue-btn').classList.add('ready');
+    return;
+  }
+
+  // Si ya hay una grabación en curso, este mismo botón la detiene.
+  if(freeRecognition){
+    freeRecognition.stop();
+    return;
+  }
+
+  window.lastSpeechResult = '';
+  let finalTranscript = '';
+  const recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.interimResults = true;
+  recognition.continuous = true;
+  recognition.maxAlternatives = 1;
+  freeRecognition = recognition;
+
+  micBtn.textContent = '⏹️ Detener grabación';
+  resultBox.textContent = '🎙️ Escuchando... habla todo lo que quieras y presiona "Detener grabación" cuando termines.';
+  resultBox.classList.add('show');
+
+  recognition.onresult = (event)=>{
+    let interim = '';
+    for(let i=event.resultIndex; i<event.results.length; i++){
+      const t = event.results[i][0].transcript;
+      if(event.results[i].isFinal) finalTranscript += t + ' ';
+      else interim += t;
+    }
+    window.lastSpeechResult = finalTranscript.trim();
+    resultBox.textContent = `Dijiste: "${(finalTranscript + interim).trim()}"`;
+  };
+  recognition.onerror = (event)=>{
+    const messages = {
+      'not-allowed': '🚫 Bloqueaste el permiso de micrófono para esta página. Revisa el ícono de candado/micrófono en la barra de direcciones y permite el acceso.',
+      'service-not-allowed': '🚫 El navegador bloqueó el servicio de reconocimiento de voz. Si abriste el archivo con doble clic (file://), ábrelo desde una dirección https:// en su lugar.',
+      'audio-capture': '🎙️ No se detectó ningún micrófono conectado.',
+      'network': '📶 Se necesita conexión a internet para el reconocimiento de voz de Chrome.',
+      'no-speech': 'No detecté que dijeras nada. Presiona el botón e intenta de nuevo.',
+      'aborted': 'Se canceló la grabación.'
+    };
+    resultBox.textContent = messages[event.error] || `No pude escucharte bien (error: ${event.error}). Intenta de nuevo.`;
+    resultBox.classList.add('show');
+    micBtn.textContent = '🎤 Grabar mi respuesta libre';
+    freeRecognition = null;
+  };
+  recognition.onend = ()=>{
+    freeRecognition = null;
+    micBtn.textContent = '🎤 Grabar de nuevo';
+    if(window.lastSpeechResult && window.lastSpeechResult.trim()){
+      document.getElementById('continue-btn').classList.add('ready');
+    }
+  };
+  recognition.start();
+}
+
+function handleFreewriteInput(){
+  const ta = document.getElementById('freewrite-input');
+  const wordCount = ta.value.trim().split(/\s+/).filter(Boolean).length;
+  if(wordCount >= 5){
+    document.getElementById('continue-btn').classList.add('ready');
+  } else {
+    document.getElementById('continue-btn').classList.remove('ready');
+  }
+}
+
+async function checkGrammar(){
+  const ta = document.getElementById('freewrite-input');
+  const box = document.getElementById('grammar-result');
+  const btn = document.getElementById('grammar-btn');
+  const text = ta.value.trim();
+  if(!text){
+    box.textContent = 'Escribe algo primero.';
+    box.classList.add('show');
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Revisando...';
+  box.textContent = 'Consultando el corrector gramatical...';
+  box.classList.add('show');
+  try{
+    const res = await fetch('https://api.languagetool.org/v2/check', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({text: text, language: 'en-US'})
+    });
+    if(!res.ok) throw new Error('http ' + res.status);
+    const data = await res.json();
+    const matches = data.matches || [];
+    if(matches.length === 0){
+      box.innerHTML = '✅ ¡Sin errores gramaticales detectados! Buen trabajo.';
+    } else {
+      let html = `<b>Se encontraron ${matches.length} posible${matches.length===1?'':'s'} punto${matches.length===1?'':'s'} a revisar:</b><ul class="grammar-list">`;
+      matches.slice(0, 8).forEach(m=>{
+        const bad = text.substring(m.offset, m.offset + m.length);
+        const suggestion = (m.replacements && m.replacements[0]) ? m.replacements[0].value : null;
+        html += `<li><span class="g-bad">"${bad}"</span> — ${m.message}${suggestion ? ` <br><span class="g-fix">→ sugerencia: "${suggestion}"</span>` : ''}</li>`;
+      });
+      html += '</ul>';
+      box.innerHTML = html;
+    }
+    document.getElementById('continue-btn').classList.add('ready');
+  } catch(err){
+    box.textContent = '⚠️ No se pudo conectar con el corrector gramatical ahora mismo (puede estar saturado o sin conexión a internet). Puedes continuar igual y volver a intentarlo en otro ejercicio.';
+    document.getElementById('continue-btn').classList.add('ready');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔍 Revisar gramática (gratis, vía LanguageTool)';
+    box.classList.add('show');
+  }
+}
+
 function similarity(heard, target){
   const wh = normalize(heard).split(' ').filter(Boolean);
   const wt = normalize(target).split(' ').filter(Boolean);
@@ -2311,6 +2508,21 @@ function handleContinue(){
     ok = score >= 0.6;
     const micBtn = document.getElementById('mic-btn');
     if(micBtn) micBtn.disabled = true;
+  } else if(ex.type==='freetalk'){
+    const heard = window.lastSpeechResult || '';
+    if(!heard.trim()) return; // hace falta grabar algo antes de continuar
+    ok = true;
+    const micBtn = document.getElementById('mic-btn');
+    if(micBtn) micBtn.disabled = true;
+  } else if(ex.type==='freewrite'){
+    const ta = document.getElementById('freewrite-input');
+    const text = (ta ? ta.value : '').trim();
+    if(!text) return; // hace falta escribir algo antes de continuar
+    window.lastWrittenText = text;
+    ok = true;
+    if(ta) ta.disabled = true;
+    const gbtn = document.getElementById('grammar-btn');
+    if(gbtn) gbtn.disabled = true;
   }
 
   showFeedback(ok, ex);
@@ -2321,6 +2533,35 @@ function showFeedback(ok, ex){
   const feedback = document.getElementById('feedback');
   const cbtn = document.getElementById('continue-btn');
   const ebox = document.getElementById('explain-box');
+
+  if(ex && (ex.type==='freetalk' || ex.type==='freewrite')){
+    const isWrite = ex.type==='freewrite';
+    const heard = isWrite ? (window.lastWrittenText || '') : (window.lastSpeechResult || '');
+    const wordCount = normalize(heard).split(' ').filter(Boolean).length;
+    feedback.className = 'feedback show ok';
+    feedback.textContent = isWrite
+      ? `✍️ Escribiste ${wordCount} palabra${wordCount===1?'':'s'} — sin guion, sin traducción. Eso es lo que cuenta aquí.`
+      : `🎙️ Dijiste ${wordCount} palabra${wordCount===1?'':'s'} — sin guion, sin traducción. Eso es lo que cuenta aquí.`;
+    const prompts = ex.prompts || [];
+    const nh = normalize(heard);
+    const used = prompts.filter(p=> nh.includes(normalize(p)));
+    const missed = prompts.filter(p=> !used.includes(p));
+    if(prompts.length){
+      ebox.className = 'explain-box show';
+      ebox.innerHTML = `<b>Ideas que usaste:</b> ${used.length ? used.join(', ') : 'ninguna de las sugeridas — está bien, no eran obligatorias.'}<br><b>Para la próxima podrías intentar:</b> ${missed.length ? missed.join(', ') : '¡usaste todas!'}`;
+    } else {
+      ebox.className = 'explain-box';
+      ebox.innerHTML = '';
+    }
+    cbtn.className = 'continue-btn ready ok';
+    cbtn.textContent = 'Continuar';
+    cbtn.dataset.stage = 'result';
+    if(!state.examMode){ state.xp += 15; }
+    renderHUD();
+    saveState();
+    return;
+  }
+
   feedback.className = 'feedback show ' + (ok?'ok':'bad');
   feedback.textContent = ok ? '✓ ¡Correcto!' : '✕ No es correcto — sigue así';
 
